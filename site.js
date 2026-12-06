@@ -839,7 +839,7 @@
   // value into DNR's own name using the listing's coordinates; WATER_DATA
   // holds its tiles and water-pages.json (WBIC -> guide path and name), in the
   // public data repo, pinned to a commit.
-  var WATER_DATA = "https://cdn.jsdelivr.net/gh/kj7dvj2k/northernwi-realestate@e27adf40d00017d898dcdcc5bc844f2f1d444564/water-names/";
+  var WATER_DATA = "https://cdn.jsdelivr.net/gh/kj7dvj2k/northernwi-realestate-site@3068779b51811616a05465580d9beb9301503793/water-names/";
   var waterPages = null;
   function loadWaterPages() {
     if (!waterPages) {
