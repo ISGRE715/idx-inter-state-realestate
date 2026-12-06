@@ -3152,3 +3152,24 @@ body:not(.mobile).listing-detail .detail-info-left > .mls-provided-container .ml
 body:not(.mobile).listing-detail-sold .md-sold-detail .mg-container.detail-box{padding-top:0!important}
 body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .mls-provided-container{margin-bottom:20px!important}
 body:not(.mobile).listing-detail-sold .md-sold-detail .count-sold-date .sold-date{margin-bottom:12px!important}
+
+/* Status card above the address (active and sold pages) and card tags:
+   the site's own spaced label face, as on the NORTHERNWI.REALESTATE
+   button. The old rule named plain "Roboto", which the site never loads,
+   so it fell back to a bold system font. Alex 2026-12-06 */
+:is(.listing-detail, .listing-detail-sold) .detail-info-header .house-status .status-text,
+.listing-detail-sold .md-sold-detail .sold-date {
+  font-family: font-Roboto-500, Roboto, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  letter-spacing: .125em !important;
+  text-transform: uppercase !important;
+  color: #111 !important;
+}
+
+html body .house-status.house-status:not(.detail-info-header .house-status),
+html body .house-status.house-status:not(.detail-info-header .house-status) .status-text.status-text {
+  font-family: font-Roboto-500, Roboto, sans-serif !important;
+  font-weight: 400 !important;
+}
