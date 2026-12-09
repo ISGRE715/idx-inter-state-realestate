@@ -917,9 +917,20 @@
     line.className = "isg-water";
     var a = line.appendChild(document.createElement("a"));
     a.href = w.href;
-    a.textContent = w.name;
+    a.textContent = waterLabel(w.name, crumbs);
     crumbs.appendChild(line);
     waterTuck(crumbs);
+  }
+
+  // A water line whose name is also a place in the breadcrumb above it
+  // ("Iron River" the river under "Iron River" the town) reads
+  // "Iron River (Waterfront)" (owner 2026-12-09, both sites).
+  function waterLabel(name, nav) {
+    var k = String(name).trim().toLowerCase(), same = false;
+    Array.prototype.forEach.call(nav.querySelectorAll("a, span"), function (e) {
+      if (!e.closest(".isg-water") && e.textContent.trim().toLowerCase() === k) same = true;
+    });
+    return same ? name + " (Waterfront)" : name;
   }
 
   // Search-page water breadcrumb (step 19). Built from the search's own
@@ -1023,7 +1034,7 @@
       var link = x.st === "WI" && x.page;
       var el = line.appendChild(document.createElement(link ? "a" : "span"));
       if (link) el.href = x.page;
-      el.textContent = x.name;
+      el.textContent = waterLabel(x.name, nav);
       nav.appendChild(line);
     });
     alignCrumb(nav);
