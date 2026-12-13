@@ -1450,3 +1450,38 @@
   }
   setInterval(fix,150);
 })();
+
+/* ISG: links to northernwi.realestate say they came from this site (owner 2026-12-13, "Be thorough").
+   Lofty marks its outbound links noreferrer, so Google Analytics on northernwi.realestate counted
+   these visits as Direct. Every link to the main site gets utm tags the moment it is pressed (mouse,
+   touch, keyboard, long-press, middle click), so the code above that keeps resetting hrefs still works.
+   The tags are appended as text, never rebuilt through URLSearchParams, so the Lofty condition JSON in a
+   search link keeps its exact encoding. Share links are left alone: they leave with the visitor.
+   utm_content says which link: menu, banner, search-button, listing-button, water-guide,
+   signup-popup, footer or page-link. */
+(function(){
+  var HOST=/^(www\.)?northernwi\.realestate$/i;
+  var TAGS='utm_source=idx.inter-state.realestate&utm_medium=referral&utm_campaign=idx-site&utm_content=';
+  function area(a){
+    if(a.closest('.isg-pop-nwire'))return 'signup-popup';
+    if(a.classList.contains('isg-nwire-listing'))return 'listing-button';
+    if(a.closest('.isg-water'))return 'water-guide';
+    if(a.classList.contains('isg-nwire'))return 'search-button';
+    if(a.closest('.md-footer'))return 'footer';
+    if(a.closest('.main-menu,.md-header,header,nav'))return 'menu';
+    if(a.closest('[class*=banner]'))return 'banner';
+    return 'page-link';
+  }
+  function tag(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a[href]');
+    if(!a||a.classList.contains('share-item')||a.closest('.share-btn,.popper'))return;
+    var h=a.getAttribute('href')||'',host;
+    try{host=new URL(h,location.href).hostname;}catch(x){return;}
+    if(!HOST.test(host)||/[?&]utm_source=/.test(h))return;
+    var i=h.indexOf('#'),hash=i<0?'':h.slice(i),base=i<0?h:h.slice(0,i);
+    a.setAttribute('href',base+(base.indexOf('?')<0?'?':'&')+TAGS+area(a)+hash);
+  }
+  ['pointerdown','mousedown','touchstart','keydown','contextmenu','focusin','auxclick'].forEach(function(t){
+    document.addEventListener(t,tag,{capture:true,passive:true});
+  });
+})();
