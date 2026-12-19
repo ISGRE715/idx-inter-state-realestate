@@ -1371,7 +1371,7 @@
   var TEAM_NAMES={"alexander dempsey":["Alexander J Dempsey","eXp Realty, LLC- WI"],"dave shaffer":["Dave Shaffer","eXp Realty, LLC- WI"],"giselle smith":["Giselle Smith","eXp Realty, LLC- WI"]};
   var OUR_CODES={a:"alexander dempsey",d:"dave shaffer",g:"giselle smith"};
   var OUR_SALES=null;
-  (function(){try{fetch('https://cdn.jsdelivr.net/gh/kj7dvj2k/idx-inter-state-realestate@main/our-sales.json').then(function(r){return r.ok?r.json():{};}).then(function(j){OUR_SALES=j||{};}).catch(function(){OUR_SALES={};});}catch(e){OUR_SALES={};}})();
+  (function(){try{fetch('https://cdn.jsdelivr.net/gh/ISGRE715/idx-inter-state-realestate@main/our-sales.json').then(function(r){return r.ok?r.json():{};}).then(function(j){OUR_SALES=j||{};}).catch(function(){OUR_SALES={};});}catch(e){OUR_SALES={};}})();
   var SUF={street:'st',avenue:'ave',road:'rd',drive:'dr',lane:'ln',court:'ct',highway:'hwy',county:'cty',cth:'cty',co:'cty'};
   var DIRS={n:1,s:1,e:1,w:1,ne:1,nw:1,se:1,sw:1,north:1,south:1,east:1,west:1};
   function saleKey(street,city){
