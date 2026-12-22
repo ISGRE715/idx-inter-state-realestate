@@ -395,11 +395,12 @@
     }
 
     // 7. Sold listing pages (/sold-listing/detail/...).
-    //    "SOLD DATE : 10/23/2026" -> "Sold 10/23/2026" (site.css shows it as
+    //    "SOLD DATE : 10/23/2026" -> "Sold 10/23/26", as on the cards (site.css shows it as
     //    the white status square), and when Lofty has no estimate for the
     //    property it prints "?": html.isg-noest lets site.css hide those spots.
     document.querySelectorAll(".listing-detail-sold .sold-date").forEach(function (s) {
-      var t = s.textContent.replace(/^\s*SOLD DATE\s*:\s*/i, "Sold ");
+      var t = s.textContent.replace(/^\s*SOLD DATE\s*:\s*/i, "Sold ")
+        .replace(/(\d{1,2})\/(\d{1,2})\/\d{2}(\d{2})\s*$/, function (_, mo, d, y) { return Number(mo) + "/" + Number(d) + "/" + y; });
       if (t !== s.textContent) s.textContent = t;
     });
     // 7b. Card tags: "Sold on 11/03/2026" -> "Sold 11/3/26", as on the
@@ -1495,5 +1496,17 @@
   var s=document.createElement('script');
   s.async=true;
   s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@4d4d3aefc1e1541783d3e9aaff9fbd938d7d01bc/js/isg-depth-53df150a.js';
+  document.head.appendChild(s);
+})();
+
+/* ISG: What's Nearby (in place of Lofty's Amenities & Attractions) and the one-page print sheet, on listing and sold
+   pages (owner 2026-12-22, "Let's get these on idx.isg as well"). The code is the one northernwi.realestate uses, in its
+   repo under src/listing-more, pinned to a commit: to bring over a newer build, change the commit and the file name
+   together. The map key is set in Lofty's Script box, never here; without it Lofty's own section stays. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var s=document.createElement('script');
+  s.async=true;
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@ec3b84452db293f83a8c2165e203878664116e1e/js/isg-listing-more-idx-053fde22.min.js';
   document.head.appendChild(s);
 })();
