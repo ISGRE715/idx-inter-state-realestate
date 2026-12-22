@@ -1457,7 +1457,7 @@
    touch, keyboard, long-press, middle click), so the code above that keeps resetting hrefs still works.
    The tags are appended as text, never rebuilt through URLSearchParams, so the Lofty condition JSON in a
    search link keeps its exact encoding. Share links are left alone: they leave with the visitor.
-   utm_content says which link: menu, banner, search-button, listing-button, water-guide,
+   utm_content says which link: menu, banner, search-button, listing-button, water-guide, lake-map,
    signup-popup, footer or page-link. */
 (function(){
   var HOST=/^(www\.)?northernwi\.realestate$/i;
@@ -1465,6 +1465,7 @@
   function area(a){
     if(a.closest('.isg-pop-nwire'))return 'signup-popup';
     if(a.classList.contains('isg-nwire-listing'))return 'listing-button';
+    if(a.closest('.isg-dm'))return 'lake-map';
     if(a.closest('.isg-water'))return 'water-guide';
     if(a.classList.contains('isg-nwire'))return 'search-button';
     if(a.closest('.md-footer'))return 'footer';
@@ -1484,4 +1485,15 @@
   ['pointerdown','mousedown','touchstart','keydown','contextmenu','focusin','auxclick'].forEach(function(t){
     document.addEventListener(t,tag,{capture:true,passive:true});
   });
+})();
+
+/* ISG: lake depth maps above Key Details on listing and sold pages (owner 2026-12-22). The maps, the lake
+   files and the code are the ones northernwi.realestate uses, in its repo, pinned to a commit: to bring over
+   newer maps, change the commit and the file name together. Links on a map go to northernwi.realestate. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var s=document.createElement('script');
+  s.async=true;
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@583037bcc48a23337c937826463018578f03e6bb/js/isg-depth-be351803.js';
+  document.head.appendChild(s);
 })();
