@@ -2221,7 +2221,7 @@ body:has(.pop.sign-log) .pop-mask {
 /* Active listings: the header block's own bottom space is used instead */
 @media (min-width: 768px) {
   .listing-detail .detail-info-left > .isg-crumbs {
-    margin-top: -12px;
+    margin-top: -4px;
   }
 
   .listing-detail-sold .md-sold-detail .detail-info > .isg-crumbs {
@@ -2229,19 +2229,37 @@ body:has(.pop.sign-log) .pop-mask {
   }
 
   .listing-detail-sold .md-sold-detail .count {
-    margin-bottom: 16px !important;
+    margin-bottom: 24px !important;
+  }
+
+  /* Beds/baths/sqft: the same 24px above and below, and the same spacing
+     across, on active and sold (Alex 2026-12-22: "do a consistency pass
+     between active and sold on both sites") */
+  .listing-detail .detail-info-header > .pc .count-container {
+    display: flex !important;
+    gap: 4px;
+    margin-top: 24px !important;
+  }
+
+  .listing-detail .detail-info-header > .pc .tour-btn-container {
+    margin-top: 24px !important;
+  }
+
+  .listing-detail-sold .md-sold-detail .count > div {
+    gap: 8px;
+    margin-right: 0 !important;
   }
 }
 
 @media (max-width: 767.98px) {
   .listing-detail .detail-info-left > .isg-crumbs {
     order: 1;
-    margin: -4px 0 16px;
+    margin: 0 0 16px;
   }
 
   .listing-detail-sold .md-sold-detail .detail-info > .isg-crumbs {
     order: 5;
-    margin: 8px 0 16px;
+    margin: 12px 0 16px;
   }
 
   /* "Listed by / Bought with" under the breadcrumb, as on active listings
@@ -3622,7 +3640,7 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
 
   body.mobile.listing-detail-sold .md-sold-detail .detail-info > .isg-crumbs {
     order: 5;
-    margin: 8px 0 16px;
+    margin: 12px 0 16px;
   }
 
   body.mobile.listing-detail-sold .md-sold-detail .detail-info > .isg-provided {
@@ -3657,7 +3675,16 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
   }
 
   html.isg-ldc body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner {
-    margin-bottom: 18px !important;
+    margin-bottom: 20px !important;
+  }
+
+  /* Active pages carry 10px of their own under the photos */
+  body.listing-detail:not(.mobile) .listing-detail-banner {
+    margin-bottom: 30px !important;
+  }
+
+  html.isg-ldc body.listing-detail:not(.mobile) .listing-detail-banner {
+    margin-bottom: 10px !important;
   }
 
   html.isg-ldl body:not(.mobile) .listing-detail-banner .slide-pc {
