@@ -2237,6 +2237,7 @@ body:has(.pop.sign-log) .pop-mask {
      between active and sold on both sites") */
   .listing-detail .detail-info-header > .pc .count-container {
     display: flex !important;
+    flex-wrap: wrap;   /* narrow columns: a second row, never a price pushed under the tour card */
     gap: 4px;
     margin-top: 24px !important;
   }
