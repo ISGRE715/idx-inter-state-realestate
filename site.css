@@ -3607,4 +3607,27 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
   body.mobile.listing-detail-sold .md-sold-detail .request-box {
     background: #fff !important;
   }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info {
+    align-items: stretch !important;
+    padding: 21px 0 0 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > .isg-crumbs {
+    order: 5;
+    margin: 8px 0 16px;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > .isg-provided {
+    order: 6;
+    margin: 0 0 20px !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info-group-container {
+    margin-top: 0 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > .detail-info-group-container {
+    order: 7;
+  }
 }
