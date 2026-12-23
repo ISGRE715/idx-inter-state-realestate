@@ -3367,11 +3367,6 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
   letter-spacing: .1em !important;
 }
 
-/* A history event the MLS sends without a price: no lone dash */
-.listing-detail-sold .md-property-history .price.isg-none {
-  visibility: hidden;
-}
-
 @media (max-width: 767.98px) {
   /* Location, Rooms, Interior: values sit in the same column as Key Details,
      not wrapped under the label with a stray indent */

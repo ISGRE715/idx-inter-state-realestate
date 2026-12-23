@@ -750,7 +750,7 @@
 
     // 24. Sold pages (owner 2026-12-22): Lofty's rough wording in the tabs,
     //     the facts cards, the estimate, the similar homes line and the
-    //     buttons, and the sale price in the history when the MLS sends "-".
+    //     buttons. The price history stays as the MLS sends it.
     if (document.body && document.body.classList.contains("listing-detail-sold")) { soldWording(); lakeTab(); }
   }
 
@@ -820,17 +820,6 @@
       return m ? "Similar " + m[1].toLowerCase().replace("single family", "single-family") + " around " + m[2] + " in " + m[3] : t;
     });
     each(".est-request-container a, .md-form .phone a", function (t) { return t.replace(/^\s*\+1\s*\((\d{3})\)\s*/, "($1) "); });
-    var day = (q(".md-sold-detail .sold-date") || {}).textContent || "";
-    var paid = ((q(".md-sold-detail .first-price") || {}).textContent || "").trim();
-    var d = day.match(/(\d{1,2})\/(\d{1,2})\/(\d{2})\s*$/);
-    document.querySelectorAll(".md-property-history .list-box li").forEach(function (li) {
-      var price = li.querySelector(".price"), date = li.querySelector(".property-date"), ev = li.querySelector(".property-status");
-      if (!price || !date || !ev || price.textContent.trim() !== "-") return;
-      var h = date.textContent.trim().match(/^(\d{1,2})\/(\d{1,2})\/\d{2}(\d{2})$/);
-      if (/^sold$/i.test(ev.textContent.trim()) && d && h && /^\$\d/.test(paid) &&
-          +d[1] === +h[1] && +d[2] === +h[2] && d[3] === h[3]) price.textContent = paid;
-      else price.classList.add("isg-none");
-    });
   }
 
   // northernwi.realestate still runs Lofty, whose area pages are /WI/{Place}.
@@ -1455,8 +1444,9 @@
        3. the listing agent, when the selling id is the listing agent's (Northwest Wisconsin
           sends an id only);
        4. one of our MLS ids.
-     A "Nonmember" selling agent, or none of the above, leaves the line off. All-caps MLS names
-     are re-cased with the ISG proper-case table (names section). */
+     Otherwise Lofty's own "Bought with" text as it came. MLS data is never hidden: a "Nonmember"
+     selling agent shows as the MLS sends it (owner 2026-12-22, "you cant fuck with mls data
+     nonmember stays"). All-caps MLS names are re-cased with the ISG proper-case table (names section). */
   var TEAM_NAMES={"alexander dempsey":["Alexander J Dempsey","eXp Realty, LLC- WI"],"dave shaffer":["Dave Shaffer","eXp Realty, LLC- WI"],"giselle smith":["Giselle Smith","eXp Realty, LLC- WI"]};
   var OUR_CODES={a:"alexander dempsey",d:"dave shaffer",g:"giselle smith"};
   var OUR_SALES=null;
@@ -1489,7 +1479,6 @@
     return pre+out+post;
   }
   function nameCase(s){s=String(s||'').trim();if(!s||s!==s.toUpperCase())return s.replace(/\bEXP\b|\bExp(?= Realty)/g,'eXp');return s.split(/\s+/).map(function(w,i){return ncWord(w,i===0);}).join(' ');}
-  function nonMember(n,o){return /non.?member|^non non/i.test(String(n||''))||/non.?member/i.test(String(o||''));}
   function soldInfo(){try{var md=window.$pinia.state._rawValue.page.moduleData;for(var i=0;i<md.length;i++){var d=md[i]&&md[i].data&&md[i].data.listingDetail;if(d&&d.info&&('sellingAgentId' in d.info||d.info.agentName))return d.info;}}catch(e){}return null;}
   function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
   function agLine(label,name,office){return '<span class="isg-ag-line">'+label+': '+esc(nameCase(name))+(office?'<span class="isg-dot">•</span>'+esc(nameCase(office)):'')+'</span>';}
@@ -1500,7 +1489,7 @@
       if(p.closest('.isg-provided'))return; // the phone copy follows the original
       var raw=p.textContent.replace(/\s+/g,' ').trim();
       if(!raw||p.querySelector('.isg-ag-line'))return;
-      var m=raw.match(/Bought with\s*(.+)$/i);if(m)raw=raw.slice(0,m.index).trim();
+      var m=raw.match(/Bought with\s*(.+)$/i),said=m&&m[1].split(/\s*•\s*/);if(m)raw=raw.slice(0,m.index).trim();
       var parts=raw.replace(/^Listed by\s*/i,'').split(/\s*•\s*/);
       var lname=(info&&info.agentName)||parts[0],loff=(info&&info.agentOrganizationName)||parts[1]||'';
       var html=agLine('Listing Agent',lname,loff);
@@ -1509,9 +1498,10 @@
       /* same address and a close date within 45 days of ours, so an older sale of ours at that address never claims a later one */
       if(ours&&ours[1]&&info.soldDate&&Math.abs(Date.parse(ours[1])-info.soldDate)>45*864e5)ours=null;
       if(ours&&TEAM_NAMES[OUR_CODES[ours[0]]])sell=TEAM_NAMES[OUR_CODES[ours[0]]];
-      if(!sell&&info&&info.sellingAgentName&&!nonMember(info.sellingAgentName,info.sellingAgentOrgName))sell=[info.sellingAgentName,info.sellingAgentOrgName||''];
+      if(!sell&&info&&info.sellingAgentName)sell=[info.sellingAgentName,info.sellingAgentOrgName||''];
       if(!sell&&sid&&lid&&sid.toLowerCase()===lid.toLowerCase())sell=[lname,loff];
       if(!sell&&sid)for(var t in TEAM_IDS){if(TEAM_IDS[t].indexOf(sid)>-1&&TEAM_NAMES[t]){sell=TEAM_NAMES[t];break;}}
+      if(!sell&&said)sell=[said[0],said.slice(1).join(' • ')];
       if(sell)html+=agLine('Selling Agent',sell[0],sell[1]);
       p.innerHTML=html;
     });
