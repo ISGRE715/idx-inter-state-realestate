@@ -3636,8 +3636,9 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
 /* Listing and sold pages on landscape computer screens: the photos take what is
    left of the first screen, so everything down to the line above Key Details
    shows without scrolling (owner 2026-12-22). This formula sizes them at first
-   paint; site.js then sets --isg-mh to the exact height. A low strip shows its
-   photos side by side (html.isg-ldrow); short screens close up the gap. */
+   paint; site.js then sets --isg-mh to the exact height. The html.isg-l5a to
+   isg-l1e classes are photo arrangements, picked in site.js so no photo is
+   sliced; short screens close up the gap. */
 @media (min-width: 992px) and (orientation: landscape) {
   body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner {
     height: auto !important;
@@ -3645,38 +3646,87 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
   }
 
   body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner :is(.swiper-pc, .slide-pc) {
-    height: var(--isg-mh, clamp(120px, calc(100vh - 506px), 40vw)) !important;
+    height: var(--isg-mh, clamp(120px, calc(100vh - 501px), 40vw)) !important;
   }
 
   html.isg-ldc body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner {
     margin-bottom: 18px !important;
   }
 
-  html.isg-ldrow body:not(.mobile) .slide-pc.slide-5 {
-    display: flex !important;
+  html.isg-ldl body:not(.mobile) .listing-detail-banner .slide-pc {
+    display: grid !important;
+    gap: 4px;
+    box-sizing: border-box !important;
   }
 
-  html.isg-ldrow body:not(.mobile) .slide-pc.slide-5 > .slide-left {
-    flex: 1.6 1 0 !important;
-    width: auto !important;
-    min-width: 0;
-    margin: 0 !important;
+  html.isg-ldl body:not(.mobile) .listing-detail-banner .slide-pc > .slide-right {
+    display: contents !important;
   }
 
-  html.isg-ldrow body:not(.mobile) .slide-pc.slide-5 > .slide-right {
-    display: flex !important;
-    flex: 4 1 0 !important;
-    width: auto !important;
-    min-width: 0;
-  }
-
-  html.isg-ldrow body:not(.mobile) .slide-pc.slide-5 > .slide-right > .img-item {
-    flex: 1 1 0 !important;
+  html.isg-ldl body:not(.mobile) .listing-detail-banner .slide-pc :is(.slide-left, .img-item) {
+    position: relative;
     width: auto !important;
     height: 100% !important;
     min-width: 0;
-    padding: 0 0 0 4px !important;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    overflow: hidden;
   }
+
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(3){grid-row:2 !important;grid-column:2 !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(4){grid-row:2 !important;grid-column:3 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5{grid-template-columns:minmax(0,6fr) minmax(0,6fr) minmax(0,2fr) minmax(0,2fr) !important;grid-template-rows:minmax(0,2fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3/-1 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(4){grid-row:2 !important;grid-column:4 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(2){grid-row:1/-1 !important;grid-column:3 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(4){grid-row:2 !important;grid-column:4 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(4){grid-row:1 !important;grid-column:5 !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4{grid-template-columns:minmax(0,6fr) minmax(0,2fr) minmax(0,2fr) !important;grid-template-rows:minmax(0,2fr) minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2/-1 !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(2){grid-row:2 !important;grid-column:2 !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+  html.isg-l3a body:not(.mobile) .listing-detail-banner .slide-pc.slide-3{grid-template-columns:minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p3,0px) !important}
+  html.isg-l3a body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l3a body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l3a body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-right > .img-item:nth-child(2){grid-row:2 !important;grid-column:2 !important}
+  html.isg-l3e body:not(.mobile) .listing-detail-banner .slide-pc.slide-3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p3,0px) !important}
+  html.isg-l3e body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+  html.isg-l3e body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l3e body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l2e body:not(.mobile) .listing-detail-banner .slide-pc.slide-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p2,0px) !important}
+  html.isg-l2e body:not(.mobile) .listing-detail-banner .slide-pc.slide-2 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+  html.isg-l2e body:not(.mobile) .listing-detail-banner .slide-pc.slide-2 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l1e body:not(.mobile) .listing-detail-banner .slide-pc.slide-1{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p1,0px) !important}
+  html.isg-l1e body:not(.mobile) .listing-detail-banner .slide-pc.slide-1 > .slide-left{grid-row:1 !important;grid-column:1 !important}
 }
 
 /* Lake tab on sold pages (site.js step 25): while the lake map is under the

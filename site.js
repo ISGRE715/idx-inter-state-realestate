@@ -1596,15 +1596,27 @@
 
 /* ISG: first screen of listing and sold pages on landscape computer screens (owner 2026-12-22: "adjust to everything above the
    line above key details appears above the fold always"). The photo height is the screen less the header and every line down to
-   the rule above Key Details, at most 40% of the width. Styles are the last block of site.css. northernwi.realestate has the
+   the rule above Key Details, which sits just below the fold, at most 40% of the width. Styles are the last block of site.css. northernwi.realestate has the
    same rule in its isg-ld-fold block: change the two together. */
 (function(){
   if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
   var H=document.documentElement,t0=Date.now(),seen=0;
+  /* Whole photos, never slices (Alex 2026-12-22: "youre just cropping them to be fucking narrow"): for this height and width pick the
+     arrangement of the page's photos that leaves each one closest to its own 3 to 2 shape. The number is the row's width, in photo
+     widths, when nothing is cut. With too few photos to fill the row they sit centered instead of being cut to a strip. */
+  var LAY = { 5: { a: 2, c: 2.667, d: 3.5, e: 5 }, 4: { a: 1.667, d: 2.5, e: 4 }, 3: { a: 1.5, e: 3 }, 2: { e: 2 }, 1: { e: 1 } };
+  function lay(h, w){
+    for (var n = 1; n <= 5; n++) {
+      var best = '', gap = 9, k;
+      for (k in LAY[n]) { var d = Math.abs(Math.log(w / h / LAY[n][k] / 1.5)); if (d < gap) { gap = d; best = k; } }
+      for (k in LAY[n]) H.classList.toggle('isg-l' + n + k, k === best);
+      H.style.setProperty('--isg-p' + n, Math.max(0, Math.round((w - 1.8 * h * LAY[n][best]) / 2)) + 'px');
+    }
+  }
   function put(h,w){
     h=Math.floor(Math.max(120,Math.min(w*0.4,h)));
     H.style.setProperty('--isg-mh',h+'px');
-    H.classList.toggle('isg-ldrow',h<w*0.195);
+    H.classList.add('isg-ldl');lay(h,w);
   }
   function rest(g,c){
     var b=c.getBoundingClientRect().bottom,line=b+28;
@@ -1612,16 +1624,16 @@
       var r=n.getBoundingClientRect();
       if(r.height>2){if(r.top>=b&&r.top-b<70)line=r.top;break;}
     }
-    return line+3-g.getBoundingClientRect().bottom;
+    return line-2-g.getBoundingClientRect().bottom;
   }
   function fit(){
     var w=window.innerWidth,v=window.innerHeight;
     if(w<992||w<=v||(document.body&&document.body.classList.contains('mobile'))){
-      H.classList.remove('isg-ldrow','isg-ldc');H.style.removeProperty('--isg-mh');return true;
+      H.classList.remove('isg-ldl','isg-ldc');H.style.removeProperty('--isg-mh');return true;
     }
     var g=document.querySelector('.listing-detail-banner .swiper-pc'),c=document.querySelector('.isg-crumbs');
     if(!g||!c||c.getBoundingClientRect().height<2){
-      H.classList.toggle('isg-ldc',v-506<300);put(v-506+(v-506<300?22:0),w);return false;
+      H.classList.toggle('isg-ldc',v-501<300);put(v-501+(v-501<300?22:0),w);return false;
     }
     H.classList.remove('isg-ldc');
     var top=g.getBoundingClientRect().top+window.scrollY,h=v-top-rest(g,c);
