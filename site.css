@@ -2261,6 +2261,8 @@ body:has(.pop.sign-log) .pop-mask {
     .listing-detail .detail-info-header > .pc .tour-btn-container {
       grid-area: 4 / 1 / 5 / -1 !important;
       justify-self: start !important;
+      justify-content: flex-start !important;
+      width: auto !important;
       margin-top: 16px !important;
     }
   }
