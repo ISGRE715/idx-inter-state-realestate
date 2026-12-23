@@ -2251,6 +2251,20 @@ body:has(.pop.sign-log) .pop-mask {
     margin-right: 0 !important;
   }
 
+  /* Beside the tour card on a tall tablet the beds and baths take the whole
+     row, as on sold, and Save and Share go under them */
+  @media (max-width: 991.98px) {
+    .listing-detail .detail-info-header > .pc .count-container {
+      grid-area: 3 / 1 / 4 / -1 !important;
+    }
+
+    .listing-detail .detail-info-header > .pc .tour-btn-container {
+      grid-area: 4 / 1 / 5 / -1 !important;
+      justify-self: start !important;
+      margin-top: 16px !important;
+    }
+  }
+
   /* No room beside the breadcrumb: the button takes its own row, from the
      left, on active and sold */
   :is(.listing-detail, .listing-detail-sold) .isg-crumbs:not(.isg-tuck) > .isg-nwire {
