@@ -1437,16 +1437,16 @@
   }
   /* Sold pages (owner 2026-11-28): "Listing Agent" and "Selling Agent", never "Listed by", which
      implies the listing agent did not sell it (in Wisconsin the listing agent can also be the
-     selling agent without being the buyer's agent). Selling agent, first that applies:
-       1. our own sale: the address and close date are in our-sales.json (built from eXp and FUB
-          closings, refreshed weekly; wins over anything the MLS says, e.g. a sale the MLS logged as "Nonmember");
-       2. the name the MLS sends (Lake Superior Area, Greater Northwoods);
-       3. the listing agent, when the selling id is the listing agent's (Northwest Wisconsin
+     selling agent without being the buyer's agent). MLS data is never hidden or replaced (owner
+     2026-12-22, "you cant fuck with mls data nonmember stays"). Selling agent, first that applies:
+       1. the name the MLS sends, as sent, "Nonmember" included;
+       2. the listing agent, when the selling id is the listing agent's (Northwest Wisconsin
           sends an id only);
-       4. one of our MLS ids.
-     Otherwise Lofty's own "Bought with" text as it came. MLS data is never hidden: a "Nonmember"
-     selling agent shows as the MLS sends it (owner 2026-12-22, "you cant fuck with mls data
-     nonmember stays"). All-caps MLS names are re-cased with the ISG proper-case table (names section). */
+       3. one of our MLS ids;
+       4. Lofty's own "Bought with" text;
+       5. only when the MLS sends nothing at all about the selling side: our own sale, by address
+          and close date in our-sales.json (built from eXp and FUB closings).
+     All-caps MLS names are re-cased with the ISG proper-case table (names section). */
   var TEAM_NAMES={"alexander dempsey":["Alexander J Dempsey","eXp Realty, LLC- WI"],"dave shaffer":["Dave Shaffer","eXp Realty, LLC- WI"],"giselle smith":["Giselle Smith","eXp Realty, LLC- WI"]};
   var OUR_CODES={a:"alexander dempsey",d:"dave shaffer",g:"giselle smith"};
   var OUR_SALES=null;
@@ -1494,14 +1494,17 @@
       var lname=(info&&info.agentName)||parts[0],loff=(info&&info.agentOrganizationName)||parts[1]||'';
       var html=agLine('Listing Agent',lname,loff);
       var sid=info&&info.sellingAgentId?String(info.sellingAgentId):'',lid=info&&info.agentId?String(info.agentId):'';
-      var sell=null,k=info&&saleKey(info.streetAddress||info.address,info.city),ours=k&&OUR_SALES[k];
-      /* same address and a close date within 45 days of ours, so an older sale of ours at that address never claims a later one */
-      if(ours&&ours[1]&&info.soldDate&&Math.abs(Date.parse(ours[1])-info.soldDate)>45*864e5)ours=null;
-      if(ours&&TEAM_NAMES[OUR_CODES[ours[0]]])sell=TEAM_NAMES[OUR_CODES[ours[0]]];
-      if(!sell&&info&&info.sellingAgentName)sell=[info.sellingAgentName,info.sellingAgentOrgName||''];
+      var sell=null;
+      if(info&&info.sellingAgentName)sell=[info.sellingAgentName,info.sellingAgentOrgName||''];
       if(!sell&&sid&&lid&&sid.toLowerCase()===lid.toLowerCase())sell=[lname,loff];
       if(!sell&&sid)for(var t in TEAM_IDS){if(TEAM_IDS[t].indexOf(sid)>-1&&TEAM_NAMES[t]){sell=TEAM_NAMES[t];break;}}
       if(!sell&&said)sell=[said[0],said.slice(1).join(' • ')];
+      if(!sell&&!sid){
+        var k=info&&saleKey(info.streetAddress||info.address,info.city),ours=k&&OUR_SALES[k];
+        /* same address and a close date within 45 days of ours, so an older sale of ours at that address never claims a later one */
+        if(ours&&ours[1]&&info.soldDate&&Math.abs(Date.parse(ours[1])-info.soldDate)>45*864e5)ours=null;
+        if(ours)sell=TEAM_NAMES[OUR_CODES[ours[0]]]||null;
+      }
       if(sell)html+=agLine('Selling Agent',sell[0],sell[1]);
       p.innerHTML=html;
     });
