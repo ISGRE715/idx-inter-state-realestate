@@ -395,11 +395,12 @@
     }
 
     // 7. Sold listing pages (/sold-listing/detail/...).
-    //    "SOLD DATE : 10/23/2026" -> "Sold 10/23/2026" (site.css shows it as
+    //    "SOLD DATE : 10/23/2026" -> "Sold 10/23/26", as on the cards (site.css shows it as
     //    the white status square), and when Lofty has no estimate for the
     //    property it prints "?": html.isg-noest lets site.css hide those spots.
     document.querySelectorAll(".listing-detail-sold .sold-date").forEach(function (s) {
-      var t = s.textContent.replace(/^\s*SOLD DATE\s*:\s*/i, "Sold ");
+      var t = s.textContent.replace(/^\s*SOLD DATE\s*:\s*/i, "Sold ")
+        .replace(/(\d{1,2})\/(\d{1,2})\/\d{2}(\d{2})\s*$/, function (_, mo, d, y) { return Number(mo) + "/" + Number(d) + "/" + y; });
       if (t !== s.textContent) s.textContent = t;
     });
     // 7b. Card tags: "Sold on 11/03/2026" -> "Sold 11/3/26", as on the
@@ -747,6 +748,78 @@
       dates.swiper.update();
     }
 
+    // 24. Sold pages (owner 2026-12-22): Lofty's rough wording in the tabs,
+    //     the facts cards, the estimate, the similar homes line and the
+    //     buttons. The price history stays as the MLS sends it.
+    if (document.body && document.body.classList.contains("listing-detail-sold")) { soldWording(); lakeTab(); }
+  }
+
+  // 25. Sold pages, the tab bar phones and tablets get: a "Lake" tab right
+  //     after Key Details whenever the page shows a lake map (owner
+  //     2026-12-22, "adding lake sections to the top nav"). Key Details is
+  //     Lofty's top of the page, so the lake card is the next thing down.
+  //     Lofty picks the highlighted tab itself; while the lake card is under
+  //     the bar, "isg-on-lake" on the list moves the highlight (site.css).
+  function lakeTab() {
+    var card = q(".isg-dm");
+    document.querySelectorAll(".mobile-fixed-banner .anchor-list").forEach(function (list) {
+      var tab = list.querySelector(".isg-lake-tab"), first = list.querySelector(".anchor-item:not(.isg-lake-tab)");
+      if (!card || !first) { if (tab) tab.remove(); return; }
+      if (!tab) {
+        tab = document.createElement("li");
+        tab.className = "anchor-item isg-lake-tab";
+        tab.innerHTML = '<span class="text">Lake</span>';
+        tab.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var c = q(".isg-dm"), bar = tab.closest(".mobile-fixed-banner");
+          if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 12, behavior: "smooth" });
+        });
+      }
+      if (first.nextElementSibling !== tab) first.after(tab);
+    });
+    if (!lakeTab.on) {
+      lakeTab.on = true;
+      window.addEventListener("scroll", lakeMark, { passive: true });
+    }
+    lakeMark();
+  }
+
+  function lakeMark() {
+    var card = q(".isg-dm");
+    document.querySelectorAll(".mobile-fixed-banner .anchor-list").forEach(function (list) {
+      var r = card && card.getBoundingClientRect(), line = list.getBoundingClientRect().bottom + 40;
+      var on = !!r && r.top <= line && r.bottom > line;
+      if (list.classList.contains("isg-on-lake") !== on) list.classList.toggle("isg-on-lake", on);
+      var tab = list.querySelector(".isg-lake-tab");
+      if (tab && tab.classList.contains("selected") !== on) tab.classList.toggle("selected", on);
+    });
+  }
+
+  function soldWording() {
+    function each(sel, fn) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        if (el.childElementCount) return;
+        var was = el.textContent, now = fn(was);
+        if (now !== was) el.textContent = now; // only on change, or the page watcher would loop
+      });
+    }
+    var TABS = { "Key Detail": "Key Details", "Market Trend": "Market Trends", "Schools": "Nearby" };
+    each(".anchor-list .anchor-item .text", function (t) { return TABS[t.trim()] || t; });
+    // "$ 2K" -> "$2K", "+ $ 17K" -> "+$17K"
+    each(".md-house-facts .number span:not(.iconfont)", function (t) {
+      return t.replace(/([+-])\s*\$/, "$1$$").replace(/\$\s+/, "$$");
+    });
+    each(".md-house-facts .bt-contact", function (t) { return t.replace(/^\s*Contact US Now\s*$/i, "Contact Us"); });
+    each(".md-sold-estimate .request button", function (t) { return t.replace(/^\s*REQUEST CONSULTATION\s*$/i, "Request a Consultation"); });
+    each(".md-sold-estimate .box .text, .est-price-container .text", function (t) { return t.replace(/Est\.Price/, "Est. price"); });
+    each(".md-market-trends .avg-diff-text", function (t) {
+      return t.replace(/^\s*Check Home values in (.+) over (\d+) months\.\s*$/, "See home values in $1 over the past $2 months.");
+    });
+    each(".md-house-listing h3.sub-title", function (t) {
+      var m = t.trim().match(/^Check for similar (.+) at price around (\$[\d,.]+[KM]?) in (.+)$/i);
+      return m ? "Similar " + m[1].toLowerCase().replace("single family", "single-family") + " around " + m[2] + " in " + m[3] : t;
+    });
+    each(".est-request-container a, .md-form .phone a", function (t) { return t.replace(/^\s*\+1\s*\((\d{3})\)\s*/, "($1) "); });
   }
 
   // northernwi.realestate still runs Lofty, whose area pages are /WI/{Place}.
@@ -832,6 +905,10 @@
       fits = used + nw.getBoundingClientRect().width + 24 <= crumbs.clientWidth;
     }
     if (crumbs.classList.contains("isg-tuck") !== fits) crumbs.classList.toggle("isg-tuck", fits);
+    // two lines only while the water line shows (a lake map hides it)
+    var water = crumbs.querySelector(":scope > .isg-water");
+    var two = !!water && water.offsetHeight > 0;
+    if (crumbs.classList.contains("isg-two") !== two) crumbs.classList.toggle("isg-two", two);
   }
 
   // Water names and northernwi.realestate water guides. The lookup module
@@ -839,7 +916,7 @@
   // value into DNR's own name using the listing's coordinates; WATER_DATA
   // holds its tiles and water-pages.json (WBIC -> guide path and name), in the
   // public data repo, pinned to a commit.
-  var WATER_DATA = "https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@3068779b51811616a05465580d9beb9301503793/water-names/";
+  var WATER_DATA = "https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@329554f1608c81a6605865931b77c20af20e49dd/water-names/";
   var waterPages = null;
   function loadWaterPages() {
     if (!waterPages) {
@@ -875,7 +952,8 @@
   }
 
   function waterLine(crumbs) {
-    if (crumbs.querySelector(":scope > .isg-water")) { waterTuck(crumbs); return; }
+    waterTuck(crumbs);   // with or without a water line: the button sits on the breadcrumb's line when it fits
+    if (crumbs.querySelector(":scope > .isg-water")) return;
     var key = location.pathname;
     var w = waterCache[key];
     if (w === undefined) {
@@ -1359,15 +1437,16 @@
   }
   /* Sold pages (owner 2026-11-28): "Listing Agent" and "Selling Agent", never "Listed by", which
      implies the listing agent did not sell it (in Wisconsin the listing agent can also be the
-     selling agent without being the buyer's agent). Selling agent, first that applies:
-       1. our own sale: the address and close date are in our-sales.json (built from eXp and FUB
-          closings, refreshed weekly; wins over anything the MLS says, e.g. a sale the MLS logged as "Nonmember");
-       2. the name the MLS sends (Lake Superior Area, Greater Northwoods);
-       3. the listing agent, when the selling id is the listing agent's (Northwest Wisconsin
+     selling agent without being the buyer's agent). MLS data is never hidden or replaced (owner
+     2026-12-22, "you cant fuck with mls data nonmember stays"). Selling agent, first that applies:
+       1. the name the MLS sends, as sent, "Nonmember" included;
+       2. the listing agent, when the selling id is the listing agent's (Northwest Wisconsin
           sends an id only);
-       4. one of our MLS ids.
-     A "Nonmember" selling agent, or none of the above, leaves the line off. All-caps MLS names
-     are re-cased with the ISG proper-case table (names section). */
+       3. one of our MLS ids;
+       4. Lofty's own "Bought with" text;
+       5. only when the MLS sends nothing at all about the selling side: our own sale, by address
+          and close date in our-sales.json (built from eXp and FUB closings).
+     All-caps MLS names are re-cased with the ISG proper-case table (names section). */
   var TEAM_NAMES={"alexander dempsey":["Alexander J Dempsey","eXp Realty, LLC- WI"],"dave shaffer":["Dave Shaffer","eXp Realty, LLC- WI"],"giselle smith":["Giselle Smith","eXp Realty, LLC- WI"]};
   var OUR_CODES={a:"alexander dempsey",d:"dave shaffer",g:"giselle smith"};
   var OUR_SALES=null;
@@ -1400,7 +1479,6 @@
     return pre+out+post;
   }
   function nameCase(s){s=String(s||'').trim();if(!s||s!==s.toUpperCase())return s.replace(/\bEXP\b|\bExp(?= Realty)/g,'eXp');return s.split(/\s+/).map(function(w,i){return ncWord(w,i===0);}).join(' ');}
-  function nonMember(n,o){return /non.?member|^non non/i.test(String(n||''))||/non.?member/i.test(String(o||''));}
   function soldInfo(){try{var md=window.$pinia.state._rawValue.page.moduleData;for(var i=0;i<md.length;i++){var d=md[i]&&md[i].data&&md[i].data.listingDetail;if(d&&d.info&&('sellingAgentId' in d.info||d.info.agentName))return d.info;}}catch(e){}return null;}
   function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
   function agLine(label,name,office){return '<span class="isg-ag-line">'+label+': '+esc(nameCase(name))+(office?'<span class="isg-dot">•</span>'+esc(nameCase(office)):'')+'</span>';}
@@ -1411,18 +1489,22 @@
       if(p.closest('.isg-provided'))return; // the phone copy follows the original
       var raw=p.textContent.replace(/\s+/g,' ').trim();
       if(!raw||p.querySelector('.isg-ag-line'))return;
-      var m=raw.match(/Bought with\s*(.+)$/i);if(m)raw=raw.slice(0,m.index).trim();
+      var m=raw.match(/Bought with\s*(.+)$/i),said=m&&m[1].split(/\s*•\s*/);if(m)raw=raw.slice(0,m.index).trim();
       var parts=raw.replace(/^Listed by\s*/i,'').split(/\s*•\s*/);
       var lname=(info&&info.agentName)||parts[0],loff=(info&&info.agentOrganizationName)||parts[1]||'';
       var html=agLine('Listing Agent',lname,loff);
       var sid=info&&info.sellingAgentId?String(info.sellingAgentId):'',lid=info&&info.agentId?String(info.agentId):'';
-      var sell=null,k=info&&saleKey(info.streetAddress||info.address,info.city),ours=k&&OUR_SALES[k];
-      /* same address and a close date within 45 days of ours, so an older sale of ours at that address never claims a later one */
-      if(ours&&ours[1]&&info.soldDate&&Math.abs(Date.parse(ours[1])-info.soldDate)>45*864e5)ours=null;
-      if(ours&&TEAM_NAMES[OUR_CODES[ours[0]]])sell=TEAM_NAMES[OUR_CODES[ours[0]]];
-      if(!sell&&info&&info.sellingAgentName&&!nonMember(info.sellingAgentName,info.sellingAgentOrgName))sell=[info.sellingAgentName,info.sellingAgentOrgName||''];
+      var sell=null;
+      if(info&&info.sellingAgentName)sell=[info.sellingAgentName,info.sellingAgentOrgName||''];
       if(!sell&&sid&&lid&&sid.toLowerCase()===lid.toLowerCase())sell=[lname,loff];
       if(!sell&&sid)for(var t in TEAM_IDS){if(TEAM_IDS[t].indexOf(sid)>-1&&TEAM_NAMES[t]){sell=TEAM_NAMES[t];break;}}
+      if(!sell&&said)sell=[said[0],said.slice(1).join(' • ')];
+      if(!sell&&!sid){
+        var k=info&&saleKey(info.streetAddress||info.address,info.city),ours=k&&OUR_SALES[k];
+        /* same address and a close date within 45 days of ours, so an older sale of ours at that address never claims a later one */
+        if(ours&&ours[1]&&info.soldDate&&Math.abs(Date.parse(ours[1])-info.soldDate)>45*864e5)ours=null;
+        if(ours)sell=TEAM_NAMES[OUR_CODES[ours[0]]]||null;
+      }
       if(sell)html+=agLine('Selling Agent',sell[0],sell[1]);
       p.innerHTML=html;
     });
@@ -1457,7 +1539,7 @@
    touch, keyboard, long-press, middle click), so the code above that keeps resetting hrefs still works.
    The tags are appended as text, never rebuilt through URLSearchParams, so the Lofty condition JSON in a
    search link keeps its exact encoding. Share links are left alone: they leave with the visitor.
-   utm_content says which link: menu, banner, search-button, listing-button, water-guide,
+   utm_content says which link: menu, banner, search-button, listing-button, water-guide, lake-map,
    signup-popup, footer or page-link. */
 (function(){
   var HOST=/^(www\.)?northernwi\.realestate$/i;
@@ -1465,6 +1547,7 @@
   function area(a){
     if(a.closest('.isg-pop-nwire'))return 'signup-popup';
     if(a.classList.contains('isg-nwire-listing'))return 'listing-button';
+    if(a.closest('.isg-dm'))return 'lake-map';
     if(a.closest('.isg-water'))return 'water-guide';
     if(a.classList.contains('isg-nwire'))return 'search-button';
     if(a.closest('.md-footer'))return 'footer';
@@ -1484,4 +1567,82 @@
   ['pointerdown','mousedown','touchstart','keydown','contextmenu','focusin','auxclick'].forEach(function(t){
     document.addEventListener(t,tag,{capture:true,passive:true});
   });
+})();
+
+/* ISG: lake depth maps above Key Details on listing and sold pages (owner 2026-12-22). The maps, the lake
+   files and the code are the ones northernwi.realestate uses, in its repo, pinned to a commit: to bring over
+   newer maps, change the commit and the file name together. Links on a map go to northernwi.realestate. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var s=document.createElement('script');
+  s.async=true;
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@76c2353c0905c75ce0b249318e2424bc3448e1a5/js/isg-depth-570f1807.js';
+  document.head.appendChild(s);
+})();
+
+/* ISG: What's Nearby (in place of Lofty's Amenities & Attractions) and the one-page print sheet, on listing and sold
+   pages (owner 2026-12-22, "Let's get these on idx.isg as well"). The code is the one northernwi.realestate uses, in its
+   repo under src/listing-more, pinned to a commit: to bring over a newer build, change the commit and the file name
+   together. The map key is set in Lofty's Script box, never here; without it Lofty's own section stays. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var s=document.createElement('script');
+  s.async=true;
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@18d33f723e93c078b65bc9eed9b3fdaf6f6a9643/js/isg-listing-more-idx-1207b0cf.min.js';
+  document.head.appendChild(s);
+})();
+
+/* ISG: first screen of listing and sold pages on landscape computer screens (owner 2026-12-22: "adjust to everything above the
+   line above key details appears above the fold always"). The photo height is the screen less the header and every line down to
+   the rule above Key Details, which sits just below the fold, at most 40% of the width. Styles are the last block of site.css. northernwi.realestate has the
+   same rule in its isg-ld-fold block: change the two together. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var H=document.documentElement,t0=Date.now(),seen=0;
+  /* Whole photos, never slices (Alex 2026-12-22: "youre just cropping them to be fucking narrow"): for this height and width pick the
+     arrangement of the page's photos that leaves each one closest to its own 3 to 2 shape. The number is the row's width, in photo
+     widths, when nothing is cut. With too few photos to fill the row they sit centered instead of being cut to a strip. */
+  var LAY = { 5: { a: 2, c: 2.667, d: 3.5, e: 5 }, 4: { a: 1.667, d: 2.5, e: 4 }, 3: { a: 1.5, e: 3 }, 2: { e: 2 }, 1: { e: 1 } };
+  function lay(h, w){
+    for (var n = 1; n <= 5; n++) {
+      var best = '', gap = 9, k;
+      for (k in LAY[n]) { var d = Math.abs(Math.log(w / h / LAY[n][k] / 1.5)); if (d < gap) { gap = d; best = k; } }
+      for (k in LAY[n]) H.classList.toggle('isg-l' + n + k, k === best);
+      H.style.setProperty('--isg-p' + n, Math.max(0, Math.round((w - 1.8 * h * LAY[n][best]) / 2)) + 'px');
+    }
+  }
+  function put(h,w){
+    h=Math.floor(Math.max(120,Math.min(w*0.4,h)));
+    H.style.setProperty('--isg-mh',h+'px');
+    H.classList.add('isg-ldl');lay(h,w);
+  }
+  function rest(g,c){
+    var b=c.getBoundingClientRect().bottom,line=b+28;
+    for(var n=c.nextElementSibling;n;n=n.nextElementSibling){
+      var r=n.getBoundingClientRect();
+      if(r.height>2){if(r.top>=b&&r.top-b<70)line=r.top;break;}
+    }
+    return line-2-g.getBoundingClientRect().bottom;
+  }
+  function fit(){
+    var w=window.innerWidth,v=window.innerHeight;
+    if(w<992||w<=v||(document.body&&document.body.classList.contains('mobile'))){
+      H.classList.remove('isg-ldl','isg-ldc');H.style.removeProperty('--isg-mh');return true;
+    }
+    var g=document.querySelector('.listing-detail-banner .swiper-pc'),c=document.querySelector('.isg-crumbs');
+    if(!g||!c||c.getBoundingClientRect().height<2){
+      H.classList.toggle('isg-ldc',v-501<300);put(v-501+(v-501<300?22:0),w);return false;
+    }
+    H.classList.remove('isg-ldc');
+    var top=g.getBoundingClientRect().top+window.scrollY,h=v-top-rest(g,c);
+    if(h<300){H.classList.add('isg-ldc');h=v-top-rest(g,c);}
+    put(h,w);return true;
+  }
+  (function loop(){
+    if(window.scrollY>40)return;
+    if(fit()&&!seen)seen=Date.now();
+    if(Date.now()-(seen||t0)<(seen?8000:20000))setTimeout(loop,!seen||Date.now()-seen<1500?50:400);
+  })();
+  var tm=0;
+  window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(fit,80);});
 })();
