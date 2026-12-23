@@ -1646,3 +1646,14 @@
   var tm=0;
   window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(fit,80);});
 })();
+
+/* ISG: "May be a duplicate" on listing pages (owner 2026-12-23). When a property is for sale under a second MLS number, the page says
+   so, marks each detail that differs with what the other listing says, and links to it. MLS values are left as they are. Source:
+   ISGRE715/northernwi-realestate-site src/listing-dup/. For a newer build change the commit and file name together. */
+(function(){
+  if(!/^\/listing-detail\//.test(location.pathname))return;
+  var s=document.createElement('script');
+  s.async=true;
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@9390a8a9f0ca49c1c90e437d2d4c5ab14b5eb26c/js/isg-listing-dup-7df54b8c.min.js';
+  document.head.appendChild(s);
+})();
