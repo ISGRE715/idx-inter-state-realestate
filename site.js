@@ -751,7 +751,48 @@
     // 24. Sold pages (owner 2026-12-22): Lofty's rough wording in the tabs,
     //     the facts cards, the estimate, the similar homes line and the
     //     buttons, and the sale price in the history when the MLS sends "-".
-    if (document.body && document.body.classList.contains("listing-detail-sold")) soldWording();
+    if (document.body && document.body.classList.contains("listing-detail-sold")) { soldWording(); lakeTab(); }
+  }
+
+  // 25. Sold pages, the tab bar phones and tablets get: a "Lake" tab right
+  //     after Key Details whenever the page shows a lake map (owner
+  //     2026-12-22, "adding lake sections to the top nav"). Key Details is
+  //     Lofty's top of the page, so the lake card is the next thing down.
+  //     Lofty picks the highlighted tab itself; while the lake card is under
+  //     the bar, "isg-on-lake" on the list moves the highlight (site.css).
+  function lakeTab() {
+    var card = q(".isg-dm");
+    document.querySelectorAll(".mobile-fixed-banner .anchor-list").forEach(function (list) {
+      var tab = list.querySelector(".isg-lake-tab"), first = list.querySelector(".anchor-item:not(.isg-lake-tab)");
+      if (!card || !first) { if (tab) tab.remove(); return; }
+      if (!tab) {
+        tab = document.createElement("li");
+        tab.className = "anchor-item isg-lake-tab";
+        tab.innerHTML = '<span class="text">Lake</span>';
+        tab.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var c = q(".isg-dm"), bar = tab.closest(".mobile-fixed-banner");
+          if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 12, behavior: "smooth" });
+        });
+      }
+      if (first.nextElementSibling !== tab) first.after(tab);
+    });
+    if (!lakeTab.on) {
+      lakeTab.on = true;
+      window.addEventListener("scroll", lakeMark, { passive: true });
+    }
+    lakeMark();
+  }
+
+  function lakeMark() {
+    var card = q(".isg-dm");
+    document.querySelectorAll(".mobile-fixed-banner .anchor-list").forEach(function (list) {
+      var r = card && card.getBoundingClientRect(), line = list.getBoundingClientRect().bottom + 40;
+      var on = !!r && r.top <= line && r.bottom > line;
+      if (list.classList.contains("isg-on-lake") !== on) list.classList.toggle("isg-on-lake", on);
+      var tab = list.querySelector(".isg-lake-tab");
+      if (tab && tab.classList.contains("selected") !== on) tab.classList.toggle("selected", on);
+    });
   }
 
   function soldWording() {

@@ -3678,3 +3678,14 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
     padding: 0 0 0 4px !important;
   }
 }
+
+/* Lake tab on sold pages (site.js step 25): while the lake map is under the
+   bar, Lofty's own highlighted tab goes quiet */
+.listing-detail-sold .mobile-fixed-banner .anchor-list.isg-on-lake .anchor-item.selected:not(.isg-lake-tab) {
+  color: #333 !important;
+  border-color: transparent !important;
+}
+
+.listing-detail-sold .mobile-fixed-banner .anchor-list.isg-on-lake .anchor-item.selected:not(.isg-lake-tab)::after {
+  display: none !important;
+}
