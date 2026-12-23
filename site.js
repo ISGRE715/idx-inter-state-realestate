@@ -916,6 +916,10 @@
       fits = used + nw.getBoundingClientRect().width + 24 <= crumbs.clientWidth;
     }
     if (crumbs.classList.contains("isg-tuck") !== fits) crumbs.classList.toggle("isg-tuck", fits);
+    // two lines only while the water line shows (a lake map hides it)
+    var water = crumbs.querySelector(":scope > .isg-water");
+    var two = !!water && water.offsetHeight > 0;
+    if (crumbs.classList.contains("isg-two") !== two) crumbs.classList.toggle("isg-two", two);
   }
 
   // Water names and northernwi.realestate water guides. The lookup module

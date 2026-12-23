@@ -2194,10 +2194,17 @@ body:has(.pop.sign-log) .pop-mask {
   margin-top: 10px;
 }
 
-/* Breadcrumb line 0-20px, water line 22-42px: a 40px button at 1px sits
-   centred on both; the negative bottom margin keeps the first row 20px */
+/* Breadcrumb alone: the 40px button is centred on it, so both texts share
+   one line; the negative margins keep the row 20px (Alex 2026-12-22) */
 .isg-crumbs.isg-tuck > .isg-nwire {
   order: 1;
+  align-self: center;
+  margin: -11px 0 -11px auto;
+}
+
+/* Breadcrumb line 0-20px, water line 22-42px: a 40px button at 1px sits
+   centred on both; the negative bottom margin keeps the first row 20px */
+.isg-crumbs.isg-tuck.isg-two > .isg-nwire {
   align-self: flex-start;
   margin: 1px 0 -21px auto;
 }
