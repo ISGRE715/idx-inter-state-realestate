@@ -2250,6 +2250,12 @@ body:has(.pop.sign-log) .pop-mask {
     margin-right: 0 !important;
   }
 
+  /* No room beside the breadcrumb: the button takes its own row, from the
+     left, on active and sold */
+  :is(.listing-detail, .listing-detail-sold) .isg-crumbs:not(.isg-tuck) > .isg-nwire {
+    margin: 10px 0 0;
+  }
+
   .listing-detail-sold .md-sold-detail .count > div::before,
   .listing-detail-sold .md-sold-detail .count > div::after {
     content: none !important;
