@@ -3631,3 +3631,50 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
     order: 7;
   }
 }
+
+
+/* Listing and sold pages on landscape computer screens: the photos take what is
+   left of the first screen, so everything down to the line above Key Details
+   shows without scrolling (owner 2026-12-22). This formula sizes them at first
+   paint; site.js then sets --isg-mh to the exact height. A low strip shows its
+   photos side by side (html.isg-ldrow); short screens close up the gap. */
+@media (min-width: 992px) and (orientation: landscape) {
+  body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner :is(.swiper-pc, .slide-pc) {
+    height: var(--isg-mh, clamp(120px, calc(100vh - 506px), 40vw)) !important;
+  }
+
+  html.isg-ldc body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner {
+    margin-bottom: 18px !important;
+  }
+
+  html.isg-ldrow body:not(.mobile) .slide-pc.slide-5 {
+    display: flex !important;
+  }
+
+  html.isg-ldrow body:not(.mobile) .slide-pc.slide-5 > .slide-left {
+    flex: 1.6 1 0 !important;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  html.isg-ldrow body:not(.mobile) .slide-pc.slide-5 > .slide-right {
+    display: flex !important;
+    flex: 4 1 0 !important;
+    width: auto !important;
+    min-width: 0;
+  }
+
+  html.isg-ldrow body:not(.mobile) .slide-pc.slide-5 > .slide-right > .img-item {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    height: 100% !important;
+    min-width: 0;
+    padding: 0 0 0 4px !important;
+  }
+}

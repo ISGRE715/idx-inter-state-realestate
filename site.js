@@ -1552,3 +1552,46 @@
   s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@747346a1e18392eff654b4c095227e0e63f64e09/js/isg-listing-more-idx-738b286b.min.js';
   document.head.appendChild(s);
 })();
+
+/* ISG: first screen of listing and sold pages on landscape computer screens (owner 2026-12-22: "adjust to everything above the
+   line above key details appears above the fold always"). The photo height is the screen less the header and every line down to
+   the rule above Key Details, at most 40% of the width. Styles are the last block of site.css. northernwi.realestate has the
+   same rule in its isg-ld-fold block: change the two together. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var H=document.documentElement,t0=Date.now(),seen=0;
+  function put(h,w){
+    h=Math.floor(Math.max(120,Math.min(w*0.4,h)));
+    H.style.setProperty('--isg-mh',h+'px');
+    H.classList.toggle('isg-ldrow',h<w*0.195);
+  }
+  function rest(g,c){
+    var b=c.getBoundingClientRect().bottom,line=b+28;
+    for(var n=c.nextElementSibling;n;n=n.nextElementSibling){
+      var r=n.getBoundingClientRect();
+      if(r.height>2){if(r.top>=b&&r.top-b<70)line=r.top;break;}
+    }
+    return line+3-g.getBoundingClientRect().bottom;
+  }
+  function fit(){
+    var w=window.innerWidth,v=window.innerHeight;
+    if(w<992||w<=v||(document.body&&document.body.classList.contains('mobile'))){
+      H.classList.remove('isg-ldrow','isg-ldc');H.style.removeProperty('--isg-mh');return true;
+    }
+    var g=document.querySelector('.listing-detail-banner .swiper-pc'),c=document.querySelector('.isg-crumbs');
+    if(!g||!c||c.getBoundingClientRect().height<2){
+      H.classList.toggle('isg-ldc',v-506<300);put(v-506+(v-506<300?22:0),w);return false;
+    }
+    H.classList.remove('isg-ldc');
+    var top=g.getBoundingClientRect().top+window.scrollY,h=v-top-rest(g,c);
+    if(h<300){H.classList.add('isg-ldc');h=v-top-rest(g,c);}
+    put(h,w);return true;
+  }
+  (function loop(){
+    if(window.scrollY>40)return;
+    if(fit()&&!seen)seen=Date.now();
+    if(Date.now()-(seen||t0)<(seen?8000:20000))setTimeout(loop,!seen||Date.now()-seen<1500?50:400);
+  })();
+  var tm=0;
+  window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(fit,80);});
+})();
