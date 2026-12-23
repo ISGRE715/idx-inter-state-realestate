@@ -2249,6 +2249,11 @@ body:has(.pop.sign-log) .pop-mask {
     gap: 8px;
     margin-right: 0 !important;
   }
+
+  .listing-detail-sold .md-sold-detail .count > div::before,
+  .listing-detail-sold .md-sold-detail .count > div::after {
+    content: none !important;
+  }
 }
 
 @media (max-width: 767.98px) {

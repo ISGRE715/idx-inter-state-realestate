@@ -963,7 +963,8 @@
   }
 
   function waterLine(crumbs) {
-    if (crumbs.querySelector(":scope > .isg-water")) { waterTuck(crumbs); return; }
+    waterTuck(crumbs);   // with or without a water line: the button sits on the breadcrumb's line when it fits
+    if (crumbs.querySelector(":scope > .isg-water")) return;
     var key = location.pathname;
     var w = waterCache[key];
     if (w === undefined) {
