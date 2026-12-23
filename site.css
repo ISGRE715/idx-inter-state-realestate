@@ -3207,8 +3207,9 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
 }
 
 /* Payment line: air between the calculator and the words */
-.listing-detail-sold .md-sold-detail .calculator .icon-caculator {
-  margin-right: 5px !important;
+.listing-detail-sold .md-sold-detail .calculator .icon-caculator::before {
+  display: inline-block;
+  margin-right: 6px !important;
 }
 
 .listing-detail-sold .md-sold-detail .calculator .payment-text {
@@ -3319,6 +3320,21 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
 }
 
 @media (max-width: 767.98px) {
+  /* Location, Rooms, Interior: values sit in the same column as Key Details,
+     not wrapped under the label with a stray indent */
+  .listing-detail-sold .md-sold-detail .single-column .info-content {
+    display: flex !important;
+  }
+
+  .listing-detail-sold .md-sold-detail .single-column .info-content .info-title {
+    flex: 0 0 130px !important;
+  }
+
+  .listing-detail-sold .md-sold-detail .single-column .info-content .info-data {
+    flex: 1 1 0 !important;
+    min-width: 0;
+  }
+
   .listing-detail-sold .md-house-facts .content,
   .listing-detail-sold .md-house-facts .content-box {
     display: block !important;
