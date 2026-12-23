@@ -748,6 +748,48 @@
       dates.swiper.update();
     }
 
+    // 24. Sold pages (owner 2026-12-22): Lofty's rough wording in the tabs,
+    //     the facts cards, the estimate, the similar homes line and the
+    //     buttons, and the sale price in the history when the MLS sends "-".
+    if (document.body && document.body.classList.contains("listing-detail-sold")) soldWording();
+  }
+
+  function soldWording() {
+    function each(sel, fn) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        if (el.childElementCount) return;
+        var was = el.textContent, now = fn(was);
+        if (now !== was) el.textContent = now; // only on change, or the page watcher would loop
+      });
+    }
+    var TABS = { "Key Detail": "Key Details", "Market Trend": "Market Trends", "Schools": "Nearby" };
+    each(".anchor-list .anchor-item .text", function (t) { return TABS[t.trim()] || t; });
+    // "$ 2K" -> "$2K", "+ $ 17K" -> "+$17K"
+    each(".md-house-facts .number span:not(.iconfont)", function (t) {
+      return t.replace(/([+-])\s*\$/, "$1$$").replace(/\$\s+/, "$$");
+    });
+    each(".md-house-facts .bt-contact", function (t) { return t.replace(/^\s*Contact US Now\s*$/i, "Contact Us"); });
+    each(".md-sold-estimate .request button", function (t) { return t.replace(/^\s*REQUEST CONSULTATION\s*$/i, "Request a Consultation"); });
+    each(".md-sold-estimate .box .text, .est-price-container .text", function (t) { return t.replace(/Est\.Price/, "Est. price"); });
+    each(".md-market-trends .avg-diff-text", function (t) {
+      return t.replace(/^\s*Check Home values in (.+) over (\d+) months\.\s*$/, "See home values in $1 over the past $2 months.");
+    });
+    each(".md-house-listing h3.sub-title", function (t) {
+      var m = t.trim().match(/^Check for similar (.+) at price around (\$[\d,.]+[KM]?) in (.+)$/i);
+      return m ? "Similar " + m[1].toLowerCase().replace("single family", "single-family") + " around " + m[2] + " in " + m[3] : t;
+    });
+    each(".est-request-container a, .md-form .phone a", function (t) { return t.replace(/^\s*\+1\s*\((\d{3})\)\s*/, "($1) "); });
+    var day = (q(".md-sold-detail .sold-date") || {}).textContent || "";
+    var paid = ((q(".md-sold-detail .first-price") || {}).textContent || "").trim();
+    var d = day.match(/(\d{1,2})\/(\d{1,2})\/(\d{2})\s*$/);
+    document.querySelectorAll(".md-property-history .list-box li").forEach(function (li) {
+      var price = li.querySelector(".price"), date = li.querySelector(".property-date"), ev = li.querySelector(".property-status");
+      if (!price || !date || !ev || price.textContent.trim() !== "-") return;
+      var h = date.textContent.trim().match(/^(\d{1,2})\/(\d{1,2})\/\d{2}(\d{2})$/);
+      if (/^sold$/i.test(ev.textContent.trim()) && d && h && /^\$\d/.test(paid) &&
+          +d[1] === +h[1] && +d[2] === +h[2] && d[3] === h[3]) price.textContent = paid;
+      else price.classList.add("isg-none");
+    });
   }
 
   // northernwi.realestate still runs Lofty, whose area pages are /WI/{Place}.

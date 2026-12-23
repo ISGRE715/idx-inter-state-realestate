@@ -3173,3 +3173,237 @@ html body .house-status.house-status:not(.detail-info-header .house-status) .sta
   font-family: font-Roboto-500, Roboto, sans-serif !important;
   font-weight: 400 !important;
 }
+
+
+/* ==========================================================================
+   Sold listing pages, tidy-up (owner 2026-12-22: "sold pages are looking a
+   little rough"). Loaded last, sold pages only unless a rule says otherwise.
+   ========================================================================== */
+
+/* Phones: every detail section shows. Lofty caps the block at 640px and puts
+   the rest behind "Read More", which this site hides, so everything past
+   640px was cut off (with a lake map, all of Key Details) */
+.listing-detail-sold .md-sold-detail .detail-info-group-container {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Beds / baths / sqft: numbers start at the left edge, the active page's sizes */
+.listing-detail-sold .md-sold-detail .count .child > p:not(.iconfont),
+.listing-detail-sold .md-sold-detail .count .child > p:not(.iconfont) * {
+  text-align: left !important;
+}
+
+body.mobile.listing-detail-sold .md-sold-detail .count .child .number {
+  font-size: 16px !important;
+  line-height: 1.25 !important;
+}
+
+body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  color: #333 !important;
+}
+
+/* Payment line: air between the calculator and the words */
+.listing-detail-sold .md-sold-detail .calculator .icon-caculator {
+  margin-right: 5px !important;
+}
+
+.listing-detail-sold .md-sold-detail .calculator .payment-text {
+  margin-right: 4px;
+}
+
+/* Facts cards: a gray circle with a black icon, the number in the price face */
+.listing-detail-sold .md-house-facts .fact-box .icon::before {
+  color: #111 !important;
+  -webkit-text-fill-color: #111 !important;
+  background: #eee !important;
+  box-shadow: none !important;
+}
+
+.listing-detail-sold .md-house-facts .express-content .number,
+.listing-detail-sold .md-house-facts .express-content .number span {
+  font-family: var(--b) !important;
+  font-weight: 400 !important;
+  font-size: 26px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.01em !important;
+}
+
+.listing-detail-sold .md-house-facts .express-content .number {
+  height: auto !important;
+  margin: 0 0 6px !important;
+}
+
+.listing-detail-sold .md-house-facts .express-content .expressText {
+  height: auto !important;
+  font: 400 14px / 1.4 font-Roboto-400, Roboto, sans-serif !important;
+  color: #333 !important;
+}
+
+/* Home value circle: the site's type and near-black, no pastel ring or green */
+.listing-detail-sold .md-sold-estimate .box {
+  border-color: #fff !important;
+}
+
+.listing-detail-sold .md-sold-estimate .box .text,
+.listing-detail-sold .md-sold-estimate .diff-price,
+.listing-detail-sold .md-sold-estimate .diff-price .desc {
+  color: #333 !important;
+}
+
+.listing-detail-sold .md-sold-estimate .box .est-price {
+  font-family: var(--b) !important;
+  letter-spacing: -.01em !important;
+  color: #111 !important;
+}
+
+.listing-detail-sold .md-sold-estimate .diff-price .value {
+  font: inherit !important;
+  color: #111 !important;
+}
+
+.listing-detail-sold :is(.md-house-facts .tip, .md-sold-estimate .price-desc) {
+  font: 400 14px / 1.45 font-Roboto-400, Roboto, sans-serif !important;
+}
+
+/* Market trends while locked: readable line */
+:is(.listing-detail, .listing-detail-sold) .md-market-trends .lock-container .avg-diff-text {
+  color: #333 !important;
+}
+
+/* Recent sold listings: dark type, quiet row rules, readable price drops */
+.listing-detail-sold #app .md-listing-list .mg-title h2 {
+  display: block;
+}
+
+.listing-detail-sold #app .md-listing-list .mg-title h2::first-letter {
+  text-transform: uppercase !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .list_item:not(.titile) * {
+  color: #111 !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .list_item * {
+  border-color: #c4c4c4 !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .titile .cell {
+  color: #333 !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .price {
+  font: 400 16px / 1.25 var(--b) !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .tendency,
+.listing-detail-sold .md-listing-list .list_container .tendency * {
+  font-weight: 400 !important;
+  color: #555 !important;
+}
+
+/* "Reduced $14K" beside a card price keeps its small tag size (the price
+   rule above had blown it up to the price's own size) */
+.listing-detail-sold .md-house-listing .house-grid-item .house-price .isg-drop {
+  padding: 4px 8px !important;
+  font: 400 11px / 1.2 font-Roboto-500, Roboto, sans-serif !important;
+  letter-spacing: .1em !important;
+}
+
+/* A history event the MLS sends without a price: no lone dash */
+.listing-detail-sold .md-property-history .price.isg-none {
+  visibility: hidden;
+}
+
+@media (max-width: 767.98px) {
+  .listing-detail-sold .md-house-facts .content,
+  .listing-detail-sold .md-house-facts .content-box {
+    display: block !important;
+    height: auto !important;
+  }
+
+  .listing-detail-sold .md-house-facts .content {
+    margin-bottom: 12px !important;
+  }
+
+  .listing-detail-sold .md-house-facts .fact-box {
+    align-items: center !important;
+    height: auto !important;
+    min-height: 88px;
+  }
+
+  .listing-detail-sold .md-house-facts .fact-box .icon {
+    flex: none !important;
+    width: 88px !important;
+  }
+
+  .listing-detail-sold .md-house-facts .express-content {
+    height: auto !important;
+  }
+
+  .listing-detail-sold .md-house-facts .title {
+    padding-bottom: 16px !important;
+  }
+
+  /* Buttons run the width of the cards above them */
+  .listing-detail-sold .md-house-facts .footer,
+  .listing-detail-sold .md-sold-estimate .request {
+    padding-inline: 0 !important;
+  }
+
+  .listing-detail-sold :is(.md-house-facts .footer button, .md-sold-estimate .request button, .md-market-trends .cta-btn button) {
+    width: 100% !important;
+  }
+
+  .listing-detail-sold .md-market-trends .cta-btn .im-popover,
+  .listing-detail-sold .md-market-trends .cta-btn .reference_wrap {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .listing-detail-sold .md-market-trends .filter-chart-container:has(> .lock-container) {
+    height: 240px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* The recent sales heading gets the same room below it as the others */
+  .listing-detail-sold .md-listing-list .sub-title {
+    margin-top: -12px !important;
+  }
+
+  .listing-detail-sold .md-listing-list .list_container .titile .cell {
+    padding-bottom: 8px !important;
+  }
+
+  .listing-detail-sold .md-listing-list .list_container .address {
+    padding-right: 16px !important;
+  }
+
+  .listing-detail-sold .md-listing-list .list_container :is(.address a, .text_common) {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Room between one section and the next */
+  .listing-detail-sold :is(.md-listing-list, .md-house-listing, .md-sold-estimate, .md-market-trends) {
+    margin-top: 24px !important;
+  }
+
+  /* Form: lines up with the rest of the page */
+  .listing-detail-sold .md-form.get-more-info-v4 {
+    padding-inline: 15px !important;
+  }
+
+  .listing-detail-sold .md-form .agent-detail :is(.name, .position *, .phone a) {
+    color: #333 !important;
+  }
+
+  .listing-detail-sold .md-form .agent-detail .name {
+    font-family: var(--b) !important;
+    color: #111 !important;
+  }
+}
