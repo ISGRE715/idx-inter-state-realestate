@@ -916,7 +916,7 @@
   // value into DNR's own name using the listing's coordinates; WATER_DATA
   // holds its tiles and water-pages.json (WBIC -> guide path and name), in the
   // public data repo, pinned to a commit.
-  var WATER_DATA = "https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@329554f1608c81a6605865931b77c20af20e49dd/water-names/";
+  var WATER_DATA = "https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@79f29746ed7c1bf602803bd27a3383f3b454c196/water-names/";
   var waterPages = null;
   function loadWaterPages() {
     if (!waterPages) {
@@ -1576,7 +1576,7 @@
   if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
   var s=document.createElement('script');
   s.async=true;
-  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@4a73c4e495986ce6421de9803c2f0635dd6533cd/js/isg-depth-faf37a38.js';
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@7ab471d3065114dd945c243c5342d091eb99de58/js/isg-depth-59b9df02.js';
   document.head.appendChild(s);
 })();
 
