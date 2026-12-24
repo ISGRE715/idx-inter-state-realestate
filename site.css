@@ -2729,7 +2729,8 @@ body.mobile.listing-detail-sold .request-box .isg-call .iconfont {
    fills, a shadow on the photo. Open house, price drop and "new" have no
    status colour of their own: navy, so they never read as a status.
    The listing page's own header badge stays the plain white square.
-   (Alex 2026-11-03) */
+   (Alex 2026-11-03). 27.8px tall, the same as every card label on
+   northernwi.realestate (Alex 2026-12-24) */
 html body .house-status.house-status:not(.detail-info-header .house-status) {
   height: auto !important;
   padding: 4px 10px !important;
@@ -2742,7 +2743,7 @@ html body .house-status.house-status:not(.detail-info-header .house-status) {
 
 html body .house-status.house-status:not(.detail-info-header .house-status),
 html body .house-status.house-status:not(.detail-info-header .house-status) .status-text.status-text {
-  font: 500 11px / 1.4 font-Roboto-400, Roboto, sans-serif !important;
+  font: 500 11px / 19.8px font-Roboto-400, Roboto, sans-serif !important;
   letter-spacing: .125em !important;
   text-transform: uppercase !important;
 }
