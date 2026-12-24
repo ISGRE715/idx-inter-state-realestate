@@ -2194,10 +2194,17 @@ body:has(.pop.sign-log) .pop-mask {
   margin-top: 10px;
 }
 
-/* Breadcrumb line 0-20px, water line 22-42px: a 40px button at 1px sits
-   centred on both; the negative bottom margin keeps the first row 20px */
+/* Breadcrumb alone: the 40px button is centred on it, so both texts share
+   one line; the negative margins keep the row 20px (Alex 2026-12-22) */
 .isg-crumbs.isg-tuck > .isg-nwire {
   order: 1;
+  align-self: center;
+  margin: -11px 0 -11px auto;
+}
+
+/* Breadcrumb line 0-20px, water line 22-42px: a 40px button at 1px sits
+   centred on both; the negative bottom margin keeps the first row 20px */
+.isg-crumbs.isg-tuck.isg-two > .isg-nwire {
   align-self: flex-start;
   margin: 1px 0 -21px auto;
 }
@@ -2214,7 +2221,7 @@ body:has(.pop.sign-log) .pop-mask {
 /* Active listings: the header block's own bottom space is used instead */
 @media (min-width: 768px) {
   .listing-detail .detail-info-left > .isg-crumbs {
-    margin-top: -12px;
+    margin-top: -4px;
   }
 
   .listing-detail-sold .md-sold-detail .detail-info > .isg-crumbs {
@@ -2222,19 +2229,65 @@ body:has(.pop.sign-log) .pop-mask {
   }
 
   .listing-detail-sold .md-sold-detail .count {
-    margin-bottom: 16px !important;
+    margin-bottom: 24px !important;
+  }
+
+  /* Beds/baths/sqft: the same 24px above and below, and the same spacing
+     across, on active and sold (Alex 2026-12-22: "do a consistency pass
+     between active and sold on both sites") */
+  .listing-detail .detail-info-header > .pc .count-container {
+    display: flex !important;
+    flex-wrap: wrap;   /* narrow columns: a second row, never a price pushed under the tour card */
+    gap: 4px;
+    margin-top: 24px !important;
+  }
+
+  .listing-detail .detail-info-header > .pc .tour-btn-container {
+    margin-top: 24px !important;
+  }
+
+  .listing-detail-sold .md-sold-detail .count > div {
+    gap: 8px;
+    margin-right: 0 !important;
+  }
+
+  /* Beside the tour card on a tall tablet the beds and baths take the whole
+     row, as on sold, and Save and Share go under them */
+  @media (max-width: 991.98px) {
+    .listing-detail .detail-info-header > .pc .count-container {
+      grid-area: 3 / 1 / 4 / -1 !important;
+    }
+
+    .listing-detail .detail-info-header > .pc .tour-btn-container {
+      grid-area: 4 / 1 / 5 / -1 !important;
+      justify-self: start !important;
+      justify-content: flex-start !important;
+      width: auto !important;
+      margin-top: 16px !important;
+    }
+  }
+
+  /* No room beside the breadcrumb: the button takes its own row, from the
+     left, on active and sold */
+  :is(.listing-detail, .listing-detail-sold) .isg-crumbs:not(.isg-tuck) > .isg-nwire {
+    margin: 10px 0 0;
+  }
+
+  .listing-detail-sold .md-sold-detail .count > div::before,
+  .listing-detail-sold .md-sold-detail .count > div::after {
+    content: none !important;
   }
 }
 
 @media (max-width: 767.98px) {
   .listing-detail .detail-info-left > .isg-crumbs {
     order: 1;
-    margin: -4px 0 16px;
+    margin: 0 0 16px;
   }
 
   .listing-detail-sold .md-sold-detail .detail-info > .isg-crumbs {
     order: 5;
-    margin: 8px 0 16px;
+    margin: 12px 0 16px;
   }
 
   /* "Listed by / Bought with" under the breadcrumb, as on active listings
@@ -2698,26 +2751,7 @@ html body .house-status.house-status:not(.detail-info-header .house-status) :is(
   color: inherit !important;
 }
 
-html body .house-status.house-status.active:not(.detail-info-header .house-status) {
-  background: #22C55E !important;
-  color: #04342C !important;
-}
-
-html body .house-status.house-status:is(.comingsoon, .coming-soon):not(.detail-info-header .house-status) {
-  background: #506CAA !important;
-  color: #fff !important;
-}
-
-html body .house-status.house-status:is(.Pending, .pending):not(.detail-info-header .house-status) {
-  background: #D85A30 !important;
-  color: #fff !important;
-}
-
-html body .house-status.house-status:is(.Contingent, .contingent, [class*="Under"], [class*="under"]):not(.detail-info-header .house-status) {
-  background: #EF9F27 !important;
-  color: #412402 !important;
-}
-
+/* for sale, coming soon and under contract take their colors from the map standard, at the end of this file */
 html body .house-status.house-status:is(.sold, .Sold, .closed, .Closed):not(.detail-info-header .house-status) {
   background: #EEEEEE !important;
   color: #2C2C2A !important;
@@ -3173,3 +3207,578 @@ html body .house-status.house-status:not(.detail-info-header .house-status) .sta
   font-family: font-Roboto-500, Roboto, sans-serif !important;
   font-weight: 400 !important;
 }
+
+
+/* ==========================================================================
+   Sold listing pages, tidy-up (owner 2026-12-22: "sold pages are looking a
+   little rough"). Loaded last, sold pages only unless a rule says otherwise.
+   ========================================================================== */
+
+/* Phones: every detail section shows. Lofty caps the block at 640px and puts
+   the rest behind "Read More", which this site hides, so everything past
+   640px was cut off (with a lake map, all of Key Details) */
+.listing-detail-sold .md-sold-detail .detail-info-group-container {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Beds / baths / sqft: numbers start at the left edge, the active page's sizes */
+.listing-detail-sold .md-sold-detail .count .child > p:not(.iconfont),
+.listing-detail-sold .md-sold-detail .count .child > p:not(.iconfont) * {
+  text-align: left !important;
+}
+
+body.mobile.listing-detail-sold .md-sold-detail .count .child .number {
+  font-size: 16px !important;
+  line-height: 1.25 !important;
+}
+
+body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  color: #333 !important;
+}
+
+/* Payment line: air between the calculator and the words */
+.listing-detail-sold .md-sold-detail .calculator .icon-caculator::before {
+  display: inline-block;
+  margin-right: 6px !important;
+}
+
+.listing-detail-sold .md-sold-detail .calculator .payment-text {
+  margin-right: 4px;
+}
+
+/* Facts cards: a gray circle with a black icon, the number in the price face */
+.listing-detail-sold .md-house-facts .fact-box .icon::before {
+  color: #111 !important;
+  -webkit-text-fill-color: #111 !important;
+  background: #eee !important;
+  box-shadow: none !important;
+}
+
+.listing-detail-sold .md-house-facts .express-content .number,
+.listing-detail-sold .md-house-facts .express-content .number span {
+  font-family: var(--b) !important;
+  font-weight: 400 !important;
+  font-size: 26px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.01em !important;
+}
+
+.listing-detail-sold .md-house-facts .express-content .number {
+  height: auto !important;
+  margin: 0 0 6px !important;
+}
+
+.listing-detail-sold .md-house-facts .express-content .expressText {
+  height: auto !important;
+  font: 400 14px / 1.4 font-Roboto-400, Roboto, sans-serif !important;
+  color: #333 !important;
+}
+
+/* Home value circle: the site's type and near-black, no pastel ring or green */
+.listing-detail-sold .md-sold-estimate .box {
+  border-color: #fff !important;
+}
+
+.listing-detail-sold .md-sold-estimate .box .text,
+.listing-detail-sold .md-sold-estimate .diff-price,
+.listing-detail-sold .md-sold-estimate .diff-price .desc {
+  color: #333 !important;
+}
+
+.listing-detail-sold .md-sold-estimate .box .est-price {
+  font-family: var(--b) !important;
+  letter-spacing: -.01em !important;
+  color: #111 !important;
+}
+
+.listing-detail-sold .md-sold-estimate .diff-price .value {
+  font: inherit !important;
+  color: #111 !important;
+}
+
+.listing-detail-sold :is(.md-house-facts .tip, .md-sold-estimate .price-desc) {
+  font: 400 14px / 1.45 font-Roboto-400, Roboto, sans-serif !important;
+}
+
+/* Market trends while locked: readable line */
+:is(.listing-detail, .listing-detail-sold) .md-market-trends .lock-container .avg-diff-text {
+  color: #333 !important;
+}
+
+/* Recent sold listings: dark type, quiet row rules, readable price drops */
+.listing-detail-sold #app .md-listing-list .mg-title h2 {
+  display: block;
+}
+
+.listing-detail-sold #app .md-listing-list .mg-title h2::first-letter {
+  text-transform: uppercase !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .list_item:not(.titile) * {
+  color: #111 !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .list_item * {
+  border-color: #c4c4c4 !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .titile .cell {
+  color: #333 !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .price {
+  font: 400 16px / 1.25 var(--b) !important;
+}
+
+.listing-detail-sold .md-listing-list .list_container .tendency,
+.listing-detail-sold .md-listing-list .list_container .tendency * {
+  font-weight: 400 !important;
+  color: #555 !important;
+}
+
+/* "Reduced $14K" beside a card price keeps its small tag size (the price
+   rule above had blown it up to the price's own size) */
+.listing-detail-sold .md-house-listing .house-grid-item .house-price .isg-drop {
+  padding: 4px 8px !important;
+  font: 400 11px / 1.2 font-Roboto-500, Roboto, sans-serif !important;
+  letter-spacing: .1em !important;
+}
+
+@media (max-width: 767.98px) {
+  /* Location, Rooms, Interior: values sit in the same column as Key Details,
+     not wrapped under the label with a stray indent */
+  .listing-detail-sold .md-sold-detail .single-column .info-content {
+    display: flex !important;
+  }
+
+  .listing-detail-sold .md-sold-detail .single-column .info-content .info-title {
+    flex: 0 0 130px !important;
+  }
+
+  .listing-detail-sold .md-sold-detail .single-column .info-content .info-data {
+    flex: 1 1 0 !important;
+    min-width: 0;
+  }
+
+  .listing-detail-sold .md-house-facts .content,
+  .listing-detail-sold .md-house-facts .content-box {
+    display: block !important;
+    height: auto !important;
+  }
+
+  .listing-detail-sold .md-house-facts .content {
+    margin-bottom: 12px !important;
+  }
+
+  .listing-detail-sold .md-house-facts .fact-box {
+    align-items: center !important;
+    height: auto !important;
+    min-height: 88px;
+  }
+
+  .listing-detail-sold .md-house-facts .fact-box .icon {
+    flex: none !important;
+    width: 88px !important;
+  }
+
+  .listing-detail-sold .md-house-facts .express-content {
+    height: auto !important;
+  }
+
+  .listing-detail-sold .md-house-facts .title {
+    padding-bottom: 16px !important;
+  }
+
+  /* Buttons run the width of the cards above them */
+  .listing-detail-sold .md-house-facts .footer,
+  .listing-detail-sold .md-sold-estimate .request {
+    padding-inline: 0 !important;
+  }
+
+  .listing-detail-sold :is(.md-house-facts .footer button, .md-sold-estimate .request button, .md-market-trends .cta-btn button) {
+    width: 100% !important;
+  }
+
+  .listing-detail-sold .md-market-trends .cta-btn .im-popover,
+  .listing-detail-sold .md-market-trends .cta-btn .reference_wrap {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .listing-detail-sold .md-market-trends .filter-chart-container:has(> .lock-container) {
+    height: 240px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* The recent sales heading gets the same room below it as the others */
+  .listing-detail-sold .md-listing-list .sub-title {
+    margin-top: -12px !important;
+  }
+
+  .listing-detail-sold .md-listing-list .list_container .titile .cell {
+    padding-bottom: 8px !important;
+  }
+
+  .listing-detail-sold .md-listing-list .list_container .address {
+    padding-right: 16px !important;
+  }
+
+  .listing-detail-sold .md-listing-list .list_container :is(.address a, .text_common) {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Room between one section and the next */
+  .listing-detail-sold :is(.md-listing-list, .md-house-listing, .md-sold-estimate, .md-market-trends) {
+    margin-top: 24px !important;
+  }
+
+  /* Form: lines up with the rest of the page */
+  .listing-detail-sold .md-form.get-more-info-v4 {
+    padding-inline: 15px !important;
+  }
+
+  .listing-detail-sold .md-form .agent-detail :is(.name, .position *, .phone a) {
+    color: #333 !important;
+  }
+
+  .listing-detail-sold .md-form .agent-detail .name {
+    font-family: var(--b) !important;
+    color: #111 !important;
+  }
+}
+
+/* Facts cards, tablet and up: equal cards in one row. Lofty fixes them at
+   320px in a fixed-height box, so under about 1,120px the third card dropped
+   onto the Contact Us text and button */
+@media (min-width: 768px) {
+  .listing-detail-sold .md-house-facts .content-box {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    height: auto !important;
+  }
+
+  .listing-detail-sold .md-house-facts .content {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+
+  .listing-detail-sold .md-house-facts .fact-box {
+    align-items: center !important;
+    width: auto !important;
+    height: 100% !important;
+    min-height: 120px;
+  }
+
+  .listing-detail-sold .md-house-facts .fact-box .icon {
+    flex: none !important;
+    width: 92px !important;
+  }
+
+  .listing-detail-sold .md-house-facts .express-content {
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+    height: auto !important;
+    padding-right: 12px;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-estimate .request {
+    padding-inline: 0 !important;
+    text-align: center;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-estimate .request button {
+    width: 343px !important;
+  }
+}
+
+/* Tablets that get Lofty's phone layout (body.mobile at 768px and up): the
+   same white bar and header order as phones. A copy of the "Sold listing
+   pages, phones" block above; change both together */
+@media (min-width: 768px) {
+
+  /* Top bar and section tabs: white with black type, as on active listings */
+  body.mobile.listing-detail-sold .mobile-fixed-banner :is(.button, .anchor-box) {
+    background: #fff !important;
+  }
+
+  body.mobile.listing-detail-sold .mobile-fixed-banner .button {
+    border-bottom: 1px solid #e2e2e2;
+  }
+
+  body.mobile.listing-detail-sold .mobile-fixed-banner :is(.iconfont, .btn-text, .item, .item *) {
+    color: #111 !important;
+  }
+
+  body.mobile.listing-detail-sold .mobile-fixed-banner .anchor-item {
+    color: #333 !important;
+  }
+
+  body.mobile.listing-detail-sold .mobile-fixed-banner .anchor-item.selected {
+    color: #111 !important;
+    border-color: #111 !important;
+  }
+
+  body.mobile.listing-detail-sold .mobile-fixed-banner .anchor-item.selected::after {
+    background: #111 !important;
+  }
+
+  /* Header order: sold badge, address, price, payment, counts */
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info {
+    display: flex !important;
+    flex-direction: column;
+    padding: 4px 0 0;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > div:not([class]) {
+    display: contents !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .sold-date {
+    order: 1;
+    align-self: flex-start;
+    margin: 0 0 14px !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > h1.address {
+    order: 2;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail h1.address .street {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail h1.address .city {
+    margin-top: 2px !important;
+    font: 400 15px / 1.4 Roboto, sans-serif !important;
+    color: #333 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .info-box {
+    order: 3;
+    margin: 16px 0 0 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .info-box .first-price {
+    font-size: 28px !important;
+    line-height: 1 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .info-box .second-box {
+    margin-top: 6px !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .calculator {
+    order: 4;
+    align-self: flex-start;
+    margin: 6px 0 0 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .calculator,
+  body.mobile.listing-detail-sold .md-sold-detail .calculator :not(.iconfont) {
+    font: 400 13px / 1.2 Roboto, sans-serif !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .count {
+    order: 5;
+    margin: 20px 0 8px !important;
+    padding: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .count .child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px;
+    border: 0 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .count .child > p.iconfont {
+    box-sizing: border-box !important;
+    flex: none !important;
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    background: #fff !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    font-size: 16px !important;
+    line-height: 40px !important;
+    text-align: center !important;
+    color: #111 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .count .child > p.iconfont::before {
+    color: #111 !important;
+    -webkit-text-fill-color: #111 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > :is(.detail-info-group-container, .read-more) {
+    order: 6;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .mls-provided {
+    font: 400 12px / 1.5 Roboto, sans-serif !important;
+    color: #333 !important;
+  }
+
+  /* Bottom "Request a FREE Analysis" bar: white, like the phone tour bar */
+  body.mobile.listing-detail-sold .md-sold-detail .request-box {
+    background: #fff !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info {
+    align-items: stretch !important;
+    padding: 21px 0 0 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > .isg-crumbs {
+    order: 5;
+    margin: 12px 0 16px;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > .isg-provided {
+    order: 6;
+    margin: 0 0 20px !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info-group-container {
+    margin-top: 0 !important;
+  }
+
+  body.mobile.listing-detail-sold .md-sold-detail .detail-info > .detail-info-group-container {
+    order: 7;
+  }
+}
+
+
+/* Listing and sold pages on landscape computer screens: the photos take what is
+   left of the first screen, so everything down to the line above Key Details
+   shows without scrolling (owner 2026-12-22). This formula sizes them at first
+   paint; site.js then sets --isg-mh to the exact height. The html.isg-l5a to
+   isg-l1e classes are photo arrangements, picked in site.js so no photo is
+   sliced; short screens close up the gap. */
+@media (min-width: 992px) and (orientation: landscape) {
+  body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner :is(.swiper-pc, .slide-pc) {
+    height: var(--isg-mh, clamp(120px, calc(100vh - 501px), 40vw)) !important;
+  }
+
+  html.isg-ldc body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner {
+    margin-bottom: 20px !important;
+  }
+
+  /* Active pages carry 10px of their own under the photos */
+  body.listing-detail:not(.mobile) .listing-detail-banner {
+    margin-bottom: 30px !important;
+  }
+
+  html.isg-ldc body.listing-detail:not(.mobile) .listing-detail-banner {
+    margin-bottom: 10px !important;
+  }
+
+  html.isg-ldl body:not(.mobile) .listing-detail-banner .slide-pc {
+    display: grid !important;
+    gap: 4px;
+    box-sizing: border-box !important;
+  }
+
+  html.isg-ldl body:not(.mobile) .listing-detail-banner .slide-pc > .slide-right {
+    display: contents !important;
+  }
+
+  html.isg-ldl body:not(.mobile) .listing-detail-banner .slide-pc :is(.slide-left, .img-item) {
+    position: relative;
+    width: auto !important;
+    height: 100% !important;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    overflow: hidden;
+  }
+
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(3){grid-row:2 !important;grid-column:2 !important}
+  html.isg-l5a body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(4){grid-row:2 !important;grid-column:3 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5{grid-template-columns:minmax(0,6fr) minmax(0,6fr) minmax(0,2fr) minmax(0,2fr) !important;grid-template-rows:minmax(0,2fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3/-1 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+  html.isg-l5c body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(4){grid-row:2 !important;grid-column:4 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(2){grid-row:1/-1 !important;grid-column:3 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+  html.isg-l5d body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(4){grid-row:2 !important;grid-column:4 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+  html.isg-l5e body:not(.mobile) .listing-detail-banner .slide-pc.slide-5 > .slide-right > .img-item:nth-child(4){grid-row:1 !important;grid-column:5 !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4{grid-template-columns:minmax(0,6fr) minmax(0,2fr) minmax(0,2fr) !important;grid-template-rows:minmax(0,2fr) minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2/-1 !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(2){grid-row:2 !important;grid-column:2 !important}
+  html.isg-l4a body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l4d body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l4e body:not(.mobile) .listing-detail-banner .slide-pc.slide-4 > .slide-right > .img-item:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+  html.isg-l3a body:not(.mobile) .listing-detail-banner .slide-pc.slide-3{grid-template-columns:minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p3,0px) !important}
+  html.isg-l3a body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-left{grid-row:1/-1 !important;grid-column:1 !important}
+  html.isg-l3a body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l3a body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-right > .img-item:nth-child(2){grid-row:2 !important;grid-column:2 !important}
+  html.isg-l3e body:not(.mobile) .listing-detail-banner .slide-pc.slide-3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p3,0px) !important}
+  html.isg-l3e body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+  html.isg-l3e body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l3e body:not(.mobile) .listing-detail-banner .slide-pc.slide-3 > .slide-right > .img-item:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+  html.isg-l2e body:not(.mobile) .listing-detail-banner .slide-pc.slide-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p2,0px) !important}
+  html.isg-l2e body:not(.mobile) .listing-detail-banner .slide-pc.slide-2 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+  html.isg-l2e body:not(.mobile) .listing-detail-banner .slide-pc.slide-2 > .slide-right > .img-item:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+  html.isg-l1e body:not(.mobile) .listing-detail-banner .slide-pc.slide-1{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p1,0px) !important}
+  html.isg-l1e body:not(.mobile) .listing-detail-banner .slide-pc.slide-1 > .slide-left{grid-row:1 !important;grid-column:1 !important}
+}
+
+/* Lake tab on sold pages (site.js step 25): while the lake map is under the
+   bar, Lofty's own highlighted tab goes quiet */
+.listing-detail-sold .mobile-fixed-banner .anchor-list.isg-on-lake .anchor-item.selected:not(.isg-lake-tab) {
+  color: #333 !important;
+  border-color: transparent !important;
+}
+
+.listing-detail-sold .mobile-fixed-banner .anchor-list.isg-on-lake .anchor-item.selected:not(.isg-lake-tab)::after {
+  display: none !important;
+}
+
+/* MAP STANDARD START: built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */
+:root{--isg-bub: #EF9F27;--isg-bub-ink: #0c0f24;--isg-chip-ink: var(--isg-bub-ink);--isg-bub-held: #283362;--isg-bub-held-ink: #fff;--isg-bub-sold: #a9adb8;--isg-bub-sold-ink: #0c0f24;--isg-bub-on: #0c0f24;--isg-bub-corner: 0;--isg-bub-size: 12px;--isg-bub-tall: 21px;--isg-bub-dot: 14px;--isg-bub-many: 24px;--isg-card-wide: 288px;--isg-card-photo: 168px;--isg-card-lift: 0 10px 30px rgba(12,15,36,.26);--isg-card-go: #0c0f24;--isg-card-go-ink: #fff;--isg-f-text: Roboto,Arial,sans-serif;--isg-f-bub: Roboto,Arial,sans-serif;--isg-f-head: Manrope,Arial,sans-serif;--isg-f-fact: Manrope,Arial,sans-serif}@media (max-width: 767px){:root{--isg-bub-size: 11px;--isg-bub-tall: 19px}}.isg-bub{box-sizing: border-box;display: inline-block;height: var(--isg-bub-tall);padding: 0 6px;border: 0;border-radius: var(--isg-bub-corner);background: var(--isg-bub);color: var(--isg-bub-ink);font: 500 var(--isg-bub-size)/var(--isg-bub-tall) var(--isg-f-bub);letter-spacing: .2px;text-align: center;text-decoration: none;white-space: nowrap;cursor: pointer;transition: background-color .14s,color .14s}.isg-bub.is-held{background: var(--isg-bub-held);color: var(--isg-bub-held-ink)}.isg-bub.is-sold{background: var(--isg-bub-sold);color: var(--isg-bub-sold-ink)}.isg-bub.is-dot{width: var(--isg-bub-dot);height: var(--isg-bub-dot);padding: 0;border-radius: 50%;font-size: 0}.isg-bub.is-dot.is-sold{width: 10px;height: 10px}.isg-bub.is-many{min-width: var(--isg-bub-many);height: var(--isg-bub-many);padding: 0 5px;border-radius: calc(var(--isg-bub-many) / 2);line-height: var(--isg-bub-many)}.isg-bub:hover,.isg-bub.is-on{background: var(--isg-bub-on);color: #fff}.isg-bub.isg-bub:hover,.isg-bub.isg-bub:focus{text-decoration: none !important}.isg-chip{display: inline-block;padding: 6px 8px 5px;background: var(--isg-bub);color: var(--isg-chip-ink);font: 500 10px/1 var(--isg-f-bub);letter-spacing: 1.4px;text-transform: uppercase}.isg-chip.is-held{background: var(--isg-bub-held);color: var(--isg-bub-held-ink)}.isg-chip.is-sold{background: var(--isg-bub-sold);color: var(--isg-bub-sold-ink)}.isg-mc{display: block;width: var(--isg-card-wide);max-width: calc(100vw - 24px);background: #fff;color: #0c0f24;box-shadow: var(--isg-card-lift);font: 400 13px/1.4 var(--isg-f-text);text-align: left;text-decoration: none;overflow: hidden}.isg-mc__photo{position: relative;display: block;height: var(--isg-card-photo);background: #eee center/cover no-repeat}.isg-mc__photo .isg-chip{position: absolute;left: 12px;top: 12px}.isg-mc__body{display: block;padding: 14px 16px 0}.isg-mc__price{display: block;font: 800 22px/1.15 var(--isg-f-head);letter-spacing: -.2px}.isg-mc__price s,.isg-mc__price small{margin-left: 8px;color: #686672;font: 400 12px/1 var(--isg-f-text);letter-spacing: 0}.isg-mc__street{display: block;margin-top: 7px;overflow: hidden;font-size: 14px;font-weight: 500;text-overflow: ellipsis;white-space: nowrap}.isg-mc__town{display: block;color: #686672;overflow: hidden;text-overflow: ellipsis;white-space: nowrap}.isg-mc__facts{display: flex;flex-wrap: wrap;gap: 2px 14px;margin-top: 9px;color: #686672}.isg-mc__fact b{margin-right: 4px;color: #0c0f24;font: 700 14px/1.4 var(--isg-f-fact)}.isg-mc__go{display: block;height: 42px;margin: 14px 16px 16px;background: var(--isg-card-go);color: var(--isg-card-go-ink);font: 500 14px/42px var(--isg-f-bub);letter-spacing: .02em;text-align: center}@keyframes isg-calm{from{opacity: 0}}.isg-mc{animation: isg-calm .16s ease-out}.isg-fading .isg-mc{animation: none}@media (prefers-reduced-motion: reduce){.isg-mc{animation: none}}html body .marker-house .marker-shape.marker-shape{display: inline-block !important;box-sizing: border-box !important;width: auto !important;min-width: 0 !important;height: var(--isg-bub-tall) !important;padding: 0 6px !important;border: 0 !important;border-radius: var(--isg-bub-corner) !important;background: var(--isg-bub) !important;color: var(--isg-bub-ink) !important;box-shadow: none !important;opacity: 1 !important;font: 500 var(--isg-bub-size)/var(--isg-bub-tall) var(--isg-f-bub) !important;letter-spacing: .2px !important;white-space: nowrap !important}html body .marker-house .marker-shape.marker-shape::before{content: "$" !important;position: static !important;display: inline !important;width: auto !important;height: auto !important;margin: 0 !important;border: 0 !important;background: none !important;transform: none !important}html body .marker-house .marker-shape.marker-shape::after{display: none !important}html body .marker-house .marker-shape-circle.marker-shape-circle,html body .marker-house .marker-shape.marker-shape.is-dot{box-sizing: border-box !important;width: var(--isg-bub-dot) !important;height: var(--isg-bub-dot) !important;padding: 0 !important;border: 0 !important;border-radius: 50% !important;background: var(--isg-bub) !important;box-shadow: none !important;font-size: 0 !important;line-height: 0 !important}html body .marker-house :is(.marker-shape.marker-shape,.marker-shape-circle.marker-shape-circle):is(.is-held,[class*="pending" i],[class*="contingent" i],[class*="contract" i],[class*="bump" i]){background: var(--isg-bub-held) !important;color: var(--isg-bub-held-ink) !important}html body .marker-house .marker-shape.marker-shape:is([class*="status-sold" i],[class*="status-closed" i]){background: var(--isg-bub-sold) !important;color: var(--isg-bub-sold-ink) !important}html[data-isg-map="sold"] body .marker-house .marker-shape.marker-shape::before{content: "Sold $" !important}html[data-isg-map="sold"] body .marker-house :is(.marker-shape.marker-shape,.marker-shape-circle.marker-shape-circle),html[data-isg-map="sold"] body .marker-aggre.marker-aggre{background: var(--isg-bub-sold) !important;color: var(--isg-bub-sold-ink) !important}html body .marker-aggre.marker-aggre{border: 0 !important;background: var(--isg-bub) !important;color: var(--isg-bub-ink) !important;box-shadow: none !important}html body .marker-aggre .marker-shape.marker-shape{color: inherit !important;font-family: var(--isg-f-bub) !important;font-weight: 500 !important}html body .marker-house:hover :is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle),html body .marker-aggre.marker-aggre.marker-aggre:hover{background: var(--isg-bub-on) !important;color: #fff !important}
+:root{--isg-f-text: font-Roboto-400,Roboto,Arial,sans-serif;--isg-f-bub: font-Roboto-500,Roboto,Arial,sans-serif;--isg-f-head: font-Manrope-800,Manrope,Arial,sans-serif;--isg-f-fact: font-Manrope-700,Manrope,Arial,sans-serif}html body .marker-house .marker-shape.marker-shape::before{margin: 0 -.28em 0 0 !important}html body .house-status.house-status:is(.active,.comingsoon,.coming-soon):not(.detail-info-header .house-status){background: var(--isg-bub) !important;color: var(--isg-chip-ink) !important}html body .house-status.house-status:is(.Pending,.pending,.Contingent,.contingent,[class*="Under"],[class*="under"]):not(.detail-info-header .house-status){background: var(--isg-bub-held) !important;color: var(--isg-bub-held-ink) !important}html body .marker-pop .house-status.house-status:is(.sold,.Sold,.closed,.Closed):not(.detail-info-header .house-status){background: var(--isg-bub-sold) !important;color: var(--isg-bub-sold-ink) !important}.marker-pop[data-isg-full]{overflow: hidden;background: #fff;box-shadow: var(--isg-card-lift) !important;border: 0 !important;border-radius: 0 !important;animation: isg-calm .16s ease-out}.marker-pop[data-isg-full] .house-detail{display: none !important}.marker-pop[data-isg-full] article,.marker-pop[data-isg-full] .map-house{position: relative !important;height: auto !important;margin: 0 !important;padding: 0 !important;border: 0 !important;border-radius: 0 !important;box-shadow: none !important}.marker-pop[data-isg-full] .container-top{position: relative !important}.marker-pop[data-isg-full] .isg-mc{width: 100%;max-width: none;box-shadow: none;animation: none}.marker-pop[data-isg-full] .isg-mc__go{color: #fff !important}@media (max-width: 767px){.site-map[data-isg-open] .map-tool{visibility: hidden !important}}.site-map[data-isg-open] .map-tool.search{visibility: hidden !important}
+/* MAP STANDARD END */
