@@ -3165,6 +3165,10 @@ body:is(.listing-detail,.listing-detail-sold) :is(.md-form .info-agent,.est-requ
 .isg-agent-contact a.email::after{content:"\00B7";margin:0 8px;color:#999;display:inline-block}
 /* ISG: Lofty pins the desktop tour card once; site.js keeps it aligned after a resize and below the top bar */
 .detail-info-right[style*="fixed"]{left:var(--isg-card-left,auto)!important;top:var(--isg-card-top,100px)!important}
+/* ISG: the sold page's "What is Your Home Worth?" box holds under the top bar with no jump (Alex 2026-12-27).
+   Lofty pins it by script only after it has scrolled out of sight, so it snapped back; sticky holds it from
+   the moment it reaches its place and lets go at the end of the column. 127px = the 111px bar plus 16. */
+body:not(.mobile).listing-detail-sold .est-request{position:sticky!important;top:127px!important;left:auto!important;bottom:auto!important}
 
 /* ISG: no visible build-up (owner 2026-11-28). The desktop tour card holds its final height with its
    contents hidden until site.js marks it ready; Google map frames stay hidden until the satellite view
