@@ -1773,6 +1773,32 @@
   look();
 })();
 
+/* ISG: two small texts Lofty gets wrong (Alex 2026-12-27, matched to northernwi.realestate). Tour dates: Lofty prints the year
+   ("2027") where January 1's weekday belongs. Photo count on computers: "See all 11 photos" reads "11 photos", set in capitals
+   by site.css. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var MON='janfebmaraprmayjunjulaugsepoctnovdec',DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],queued=false;
+  function fix(){
+    queued=false;
+    document.querySelectorAll('.booking-date-content .week').forEach(function(w){
+      var y=w.textContent.trim();if(!/^\d{4}$/.test(y))return;
+      var box=w.parentElement,d=box.querySelector('.date-day'),m=box.querySelector('.month');
+      var i=m?MON.indexOf(m.textContent.trim().slice(0,3).toLowerCase()):-1,n=d?parseInt(d.textContent,10):0;
+      if(i<0||i%3||!n)return;
+      w.textContent=DAY[new Date(+y,i/3,n).getDay()];
+    });
+    document.querySelectorAll('.listing-detail-banner .slide-pc .house-count').forEach(function(c){
+      [].forEach.call(c.childNodes,function(t){
+        if(t.nodeType===3&&/See all/i.test(t.data))t.data=t.data.replace(/See all\s+/i,'');
+      });
+    });
+  }
+  function soon(){if(!queued){queued=true;requestAnimationFrame(fix);}}
+  new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  soon();
+})();
+
 /* MAP STANDARD START: built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */
 /* Map bubbles and the card they open on idx.inter-state.realestate. The look is in map-standard.css;
    this marks what the stylesheet can't see: homes under contract drawn as dots, sold maps, and the card's facts and button. */
