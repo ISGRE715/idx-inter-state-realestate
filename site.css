@@ -3170,8 +3170,8 @@ body:is(.listing-detail,.listing-detail-sold) :is(.md-form .info-agent,.est-requ
    the moment it reaches its place and lets go at the end of the column. 110px = under the edge of the 111px bar. */
 body:not(.mobile).listing-detail-sold .est-request{position:sticky!important;top:110px!important;left:auto!important;bottom:auto!important}
 /* Both boxes sit flush under the 111px top bar, no strip of page between (Alex 2026-12-27, "gap"). The tour box
-   holds the same way as the home value box; --isg-card-top is the bar's height plus 16 (site.js). */
-body:not(.mobile).listing-detail .detail-info-right{position:sticky!important;top:calc(var(--isg-card-top,127px) - 17px)!important;left:auto!important;bottom:auto!important}
+   holds the same way as the home value box. */
+body:not(.mobile).listing-detail .detail-info-right{position:sticky!important;top:110px!important;left:auto!important;bottom:auto!important}
 /* Listing and sold pages, cards (Alex 2026-12-27, "what the fuck are these cards?"): the price sits 16px under the
    photo, as far as the last line sits from the bottom, and beds, baths and size stay together on the left. */
 html :is(.listing-detail,.listing-detail-sold) .md-house-listing .house-info .house-price{margin-top:0!important;padding-top:0!important}
