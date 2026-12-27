@@ -4532,6 +4532,11 @@ html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listin
 html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc :is(.slide-left, .slide-right, .img-item) {
   margin-bottom: 0 !important;
 }
+/* Lofty's clearfix makes an empty grid row, whose 4px gap was the strip under the photos */
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc > .slide-right::before,
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc > .slide-right::after {
+  display: none !important;
+}
 html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc.slide-1 {
   --isg-count-in: 0px;
   padding: 0 !important;
