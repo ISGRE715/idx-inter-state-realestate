@@ -741,6 +741,16 @@
           .replace(/\bFREE\s+/g, "");
       }
     }
+    //     Lofty also writes "Schedule a Free Tour" and "for a free consultation"
+    //     (Alex 2026-12-27: "get rid of the word free"). Only those two spots
+    //     are touched, never a listing's own words.
+    document.querySelectorAll(".md-mid-banner, .md-sold-detail p, .md-sold-detail .text").forEach(function (box) {
+      if (box.closest(".info-des, .info-content") || !/\bfree (tour|consultation)\b/i.test(box.textContent)) return;
+      var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) {
+        if (/\bfree (tour|consultation)\b/i.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/\bfree (?=(tour|consultation)\b)/gi, "");
+      }
+    });
     var reqBox = q("body.mobile.listing-detail-sold .request-box > .mg-container");
     var tel = q('.listing-detail-sold a[href^="tel:"]');
     if (reqBox && tel && !reqBox.querySelector(".isg-call")) {
@@ -1759,10 +1769,153 @@
       return was.apply(this,a);
     };
   }
+  /* Paging without a flicker (Alex 2026-12-27). Lofty starts loading the next five photos only as they slide in, so they popped in from
+     blank. The pages on both sides load and decode ahead, and photos paint in step with the page. The small-photo address is worked
+     out from one the page already shows; if Lofty changes the pattern this step is skipped. */
+  var kept={},seen=null;
+  function ahead(){
+    var e=done&&document.querySelector('.listing-detail-banner .swiper-pc'),w=e&&e.swiper;
+    if(!w)return;
+    [].forEach.call(e.querySelectorAll('.swiper-slide img'),function(i){
+      if(i.loading!=='eager')i.loading='eager';
+      if(i.decoding!=='sync')i.decoding='sync';
+    });
+    var T=done.data.pictureTerms,A=done.data.allImages,one=[].filter.call(e.querySelectorAll('.swiper-slide img'),function(i){return /-jpg\.webp$/.test(i.src);})[0];
+    if(!one)return;
+    var small=function(u){return String(u).replace(/\.jpg$/,'-jpg.webp');};
+    if(!A.some(function(u){return small(u)===one.src;}))return;
+    var at=w.activeIndex||0;
+    [1,-1,2,3].forEach(function(d){
+      (T[at+d]||[]).forEach(function(u){
+        u=small(u);
+        if(kept[u])return;
+        var i=kept[u]=new Image();
+        i.src=u;
+        if(i.decode)i.decode().catch(function(){});
+      });
+    });
+    if(seen!==w){
+      seen=w;
+      new MutationObserver(ahead).observe(e.querySelector('.swiper-wrapper')||e,{childList:true});
+      w.on('slideChange',ahead);
+    }
+  }
   (function loop(){
-    try{look();}catch(e){}
+    try{look();ahead();}catch(e){}
     setTimeout(loop,!done&&Date.now()-t0<20000?50:1000);
   })();
+})();
+
+/* ISG: homes near this one in place of Hot Listings (Alex 2026-12-27: from a North Dakota listing "the hot listings are all in Wisconsin
+   ... that's not very helpful"). Lofty's Hot Listings has no idea where the page's home is. The section now holds up to three homes for
+   sale near it, the same type and price first, looking farther out only when there are too few. It stays away where the page already has
+   three or more similar homes (Lofty's own row, or the row under the Area Map), and when nothing is found. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var me=(location.pathname.match(/detail\/(\d+)/)||[])[1],cards=null,asked=0;
+  function q(s){return document.querySelector(s);}
+  function num(v){v=parseFloat(String(v==null?'':v).replace(/[^0-9.]/g,''));return v>0?v:0;}
+  function fact(name){
+    var out='';
+    document.querySelectorAll('.info-content').forEach(function(r){
+      var k=r.querySelector('.info-title'),v=r.querySelector('.info-data');
+      if(!out&&k&&v&&k.textContent.trim().toLowerCase()===name)out=v.textContent.trim();
+    });
+    return out;
+  }
+  function spot(){
+    var f=q('.md-map iframe[src*="maps.google"]'),m=f&&decodeURIComponent(f.src).match(/[?&]q=(-?[0-9.]+),[ +]?(-?[0-9.]+)/);
+    return m?[Number(m[1]),Number(m[2])]:null;
+  }
+  function find(at){
+    var cos=Math.cos(at[0]*Math.PI/180),type=fact('property type'),p=q('.detail-info-header .price-number, .md-sold-detail .first-price'),
+        price=num(((p&&p.textContent.match(/\$\s*[0-9,]+/))||[])[0]),sqft=num(fact('square footage')),acres=num(fact('acres')),steps=[3,10,25,50,100];
+    if(price<5000)price=0; /* a placeholder price says nothing */
+    function apart(a,b){return a&&b?Math.min(3,Math.abs(Math.log(a/b))):.3;}
+    function look(n,typed){
+      var r=steps[n],ring=[];
+      for(var d=0;d<=360;d+=20)ring.push({lat:+(at[0]+Math.sin(d*Math.PI/180)*r/69.05).toFixed(5),lng:+(at[1]+Math.cos(d*Math.PI/180)*r/(69.17*cos)).toFixed(5)});
+      var c={location:{mapPath:ring}};
+      if(typed)c.propertyType=[type];
+      function page(i){
+        return fetch('/api-site/search/realTimeListings?page='+i+'&pageSize=50&listingSource=all%20listings&condition='+encodeURIComponent(JSON.stringify(c)),{credentials:'same-origin'})
+          .then(function(x){if(!x.ok)throw Error(x.status);return x.json();})
+          .then(function(j){j=j.data&&!Array.isArray(j.data)?j.data:j;return {L:j.listings||[],n:Number(j.counts)||0};});
+      }
+      return page(1).then(function(a){
+        if(a.n<=50)return a.L;
+        return Promise.all([2,3,4].filter(function(i){return (i-1)*50<a.n;}).map(function(i){return page(i).then(function(b){return b.L;}).catch(function(){return [];});}))
+          .then(function(b){return [].concat.apply(a.L,b);});
+      }).then(function(L){
+        var had={},out=L.map(function(x){
+          var far=Math.hypot((x.longitude-at[1])*69.17*cos,(x.latitude-at[0])*69.05),cost=num(x.price),ac=num(x.lotSize)/43560;
+          return {x:x,far:far,ok:!price||(cost/price>.5&&cost/price<2),
+            score:2*(price?apart(price,cost):0)+.8*(sqft?apart(sqft,num(x.sqft)):acres?apart(acres,ac):0)+far/25};
+        }).filter(function(p){
+          var x=p.x,k=String(x.streetAddress+'|'+x.city).toLowerCase().replace(/[^a-z0-9|]/g,''),st=x.listingStatus||'Active';
+          /* this home in a second MLS, a second copy of the same home, a home already under contract, a placeholder price */
+          if(String(x.id)===me||!(p.far>=.03)||had[k]||num(x.price)<5000||!/^(active|new|coming|back|price|reactivated|offer show)/i.test(st)||/under contract/i.test(st)||String(x.detailUrl).indexOf('/listing-detail/')!==0)return false;
+          return had[k]=1;
+        }).sort(function(a,b){return a.score-b.score;});
+        var good=out.filter(function(p){return p.ok;});
+        if(good.length>=3)return good.slice(0,3);
+        if(n<steps.length-1)return look(n+1,typed);
+        if(typed&&out.length<3)return look(3,false);
+        return good.concat(out.filter(function(p){return !p.ok;})).slice(0,3);
+      });
+    }
+    return look(0,!!type);
+  }
+  function mk(tag,cls,parent,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+  function count(n,word){return n+' '+word+(n===1?'':'s');}
+  function draw(L){
+    var box=mk('div','isg-closer'),t=mk('div','mg-title mg-container',box);
+    mk('h2','',mk('div','mg-content',t),'Similar listings nearby');
+    var ul=mk('ul','house-list mg-container',mk('div','list-container',box));
+    L.forEach(function(p){
+      var x=p.x,a=mk('a','',mk('li','house-card',ul)),ph=mk('div','house-preview',a),info=mk('div','house-info',a),pic=String(x.previewPicture||'');
+      a.href=x.detailUrl;a.target='_blank';a.rel='noopener noreferrer';
+      if(/^https:/.test(pic)){
+        var im=mk('img','',ph);im.alt=x.address||'';im.loading='lazy';
+        im.onerror=function(){if(im.src!==pic)im.src=pic;else im.remove();};
+        im.src=pic.replace('/original_','/w600_original_');
+      }
+      mk('p','house-status',ph,/^coming/i.test(x.listingStatus||'')?'Coming Soon':'Active');
+      mk('p','house-price',info,'$'+num(x.price).toLocaleString('en-US'));
+      mk('h3','house-address',info,x.address||[x.streetAddress,x.city,x.state].filter(Boolean).join(', '));
+      var by=x.agentName&&x.agentOrganizationName?x.agentName+' of '+x.agentOrganizationName:x.agentOrganizationName||x.agentName;
+      if(by)mk('div','house-provided',info,'Listed by '+by);
+      var f=mk('div','house-basic',info),ac=num(x.lotSize)/43560,F=[num(x.bedrooms)&&count(num(x.bedrooms),'Bed'),num(x.bathrooms)&&count(num(x.bathrooms),'Bath'),num(x.sqft)&&num(x.sqft).toLocaleString('en-US')+' SqFt'].filter(Boolean);
+      if(!F.length&&ac)F=[(ac<10?+ac.toFixed(2):Math.round(ac))+' Acres'];
+      F.forEach(function(v){mk('span','vertical-line',f,v);});
+    });
+    return box;
+  }
+  function tick(){
+    var hot=null,own=0;
+    document.querySelectorAll('.md-house-listing').forEach(function(s){
+      var h=s.querySelector('h2:not(.isg-closer h2)');
+      if(s.hasAttribute('data-isg-closer')||(h&&/^\s*hot listings\s*$/i.test(h.textContent)))hot=s;
+      else own=s.querySelectorAll('li').length;
+    });
+    if(!hot)return;
+    if(!hot.hasAttribute('data-isg-closer'))hot.setAttribute('data-isg-closer','');
+    if(hot.getBoundingClientRect().top>innerHeight*3&&!asked)return;
+    if(!asked){
+      var at=spot();
+      if(!at)return;
+      asked=1;
+      find(at).then(function(L){if(L.length)cards=draw(L);tick();}).catch(function(){});
+    }
+    var enough=own>=3||document.querySelectorAll('.isg-alike .isg-near__home').length>=3,show=!!cards&&!enough;
+    if(cards&&cards.parentNode!==hot)hot.appendChild(cards);
+    if((hot.getAttribute('data-isg-closer')==='on')!==show)hot.setAttribute('data-isg-closer',show?'on':'');
+    /* one or two of Lofty's own matches: this row holds three, so only one row shows */
+    document.querySelectorAll('.md-house-listing').forEach(function(s){
+      if(s!==hot&&s.hasAttribute('data-isg-few')!==(show&&cards.querySelectorAll('li').length>own))s.toggleAttribute('data-isg-few');
+    });
+  }
+  (function loop(){try{tick();}catch(e){}setTimeout(loop,document.querySelector('[data-isg-closer]')?1000:150);})();
 })();
 
 /* ISG: "May be a duplicate" on listing pages (owner 2026-12-23). When a property is for sale under a second MLS number, the page says
