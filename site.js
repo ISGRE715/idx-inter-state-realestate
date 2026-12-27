@@ -1769,40 +1769,55 @@
       return was.apply(this,a);
     };
   }
-  /* Paging without a flicker (Alex 2026-12-27). Lofty starts loading the next five photos only as they slide in, so they popped in from
-     blank. The pages on both sides load and decode ahead, and photos paint in step with the page. The small-photo address is worked
-     out from one the page already shows; if Lofty changes the pattern this step is skipped. */
-  var kept={},seen=null;
+  /* Paging without a flicker (Alex 2026-12-27). Lofty guesses each photo's size while a page waits off screen, then, as the page slides
+     in, swaps all five for the size that fits and loads them again, so they went blank mid-slide. The sizes are the same on every page of
+     a listing: they are read off the page in view once it has settled, and the pages around it get them, loaded and decoded, before
+     they are asked for. Lofty's swap then finds the very same photo already there. Nothing happens when Lofty's file names change. */
+  var kept={},sizes=null,last='',seen=null,CUT=/^(.*\/)(w\d+_)?(original_[^\/]*)$/;
+  function file(u,size){
+    var m=String(u).replace(/\.(jpe?g|png)$/i,'-$1.webp').match(CUT);
+    return m&&m[1]+size+m[3];
+  }
   function ahead(){
     var e=done&&document.querySelector('.listing-detail-banner .swiper-pc'),w=e&&e.swiper;
-    if(!w)return;
-    [].forEach.call(e.querySelectorAll('.swiper-slide img'),function(i){
-      if(i.loading!=='eager')i.loading='eager';
-      if(i.decoding!=='sync')i.decoding='sync';
-    });
-    var T=done.data.pictureTerms,A=done.data.allImages,one=[].filter.call(e.querySelectorAll('.swiper-slide img'),function(i){return /-jpg\.webp$/.test(i.src);})[0];
-    if(!one)return;
-    var small=function(u){return String(u).replace(/\.jpg$/,'-jpg.webp');};
-    if(!A.some(function(u){return small(u)===one.src;}))return;
-    var at=w.activeIndex||0;
-    [1,-1,2,3].forEach(function(d){
-      (T[at+d]||[]).forEach(function(u){
-        u=small(u);
-        if(kept[u])return;
-        var i=kept[u]=new Image();
-        i.src=u;
-        if(i.decode)i.decode().catch(function(){});
-      });
-    });
+    if(!w||!e.offsetWidth)return;
     if(seen!==w){
       seen=w;
-      new MutationObserver(ahead).observe(e.querySelector('.swiper-wrapper')||e,{childList:true});
       w.on('slideChange',ahead);
+      w.on('transitionEnd',ahead);
+      w.on('resize',function(){sizes=null;last='';});
     }
+    var T=done.data.pictureTerms,at=w.activeIndex||0,slide={};
+    if(T.length<2)return;
+    e.querySelectorAll('.swiper-slide').forEach(function(s){slide[s.getAttribute('data-swiper-slide-index')]=[].slice.call(s.querySelectorAll('.swiper-img img'));});
+    var now=slide[at]||[];
+    if(!w.animating&&now.length===5&&now.every(function(i){return i.complete&&i.naturalWidth;})){
+      var got=now.map(function(i,n){var m=i.src.match(CUT),z=m&&(m[2]||'');return m&&file(T[at][n],z)===i.src?z:null;});
+      if(got.indexOf(null)<0){
+        if(last===got.join('|'))sizes=got;
+        last=got.join('|');
+      }
+    }
+    if(!sizes)return;
+    [1,-1,2,-2,3].forEach(function(d){
+      (T[at+d]||[]).forEach(function(u,n){
+        var f=file(u,sizes[n]),i=slide[at+d]&&slide[at+d][n];
+        if(!f)return;
+        if(!kept[f]){
+          kept[f]=new Image();
+          kept[f].src=f;
+          if(kept[f].decode)kept[f].decode().catch(function(){});
+        }
+        if(!i)return;
+        if(i.decoding!=='sync')i.decoding='sync';
+        if(i.loading!=='eager')i.loading='eager';
+        if(i.src!==f&&kept[f].complete&&kept[f].naturalWidth)i.src=f;
+      });
+    });
   }
   (function loop(){
     try{look();ahead();}catch(e){}
-    setTimeout(loop,!done&&Date.now()-t0<20000?50:1000);
+    setTimeout(loop,!done&&Date.now()-t0<20000?50:sizes?1000:300);
   })();
 })();
 
