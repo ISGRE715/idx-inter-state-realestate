@@ -3796,6 +3796,10 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
 /* For sale: address on its own full row, then price left and payment right,
    then beds and baths left, Save and Share right (own row when short of room) */
 @media (max-width: 1179.98px) {
+  body.listing-detail:not(.mobile) .detail-info-left > .mls-provided-container {
+    margin-bottom: 20px !important;
+  }
+
   body.listing-detail:not(.mobile) .detail-info-header > .pc {
     display: flex !important;
     flex-wrap: wrap;
