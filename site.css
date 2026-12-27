@@ -4510,6 +4510,7 @@ body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-bann
    the shadow with no white strip (Alex 2026-12-27). White stays between two photos; one photo alone shows whole. */
 html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   background: #0c0f24 !important;
 }
@@ -4517,6 +4518,7 @@ html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listin
   content: "";
   position: absolute;
   inset: -48px;
+  z-index: -2;
   background: var(--isg-few) center / cover no-repeat;
   filter: blur(22px) brightness(.62) saturate(1.1);
 }
@@ -4524,10 +4526,8 @@ html.isg-few.isg-ldl body:is(.listing-detail, .listing-detail-sold):not(.mobile)
   content: "";
   position: absolute;
   inset: 0 var(--isg-count-in, 0px);
+  z-index: -1;
   background: #fff;
-}
-html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc :is(.slide-left, .img-item) {
-  z-index: 1;
 }
 /* A window taller than wide: two or three photos fill the row, four leave one empty corner. Only that corner is blurred */
 html.isg-few:not(.isg-ldl) body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc:not(.slide-1) {
