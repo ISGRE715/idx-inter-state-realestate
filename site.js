@@ -1797,13 +1797,22 @@
       want=v;
       var was=P.get.call(i),a=was.match(CUT),b=v.match(CUT);
       if(v===was)return;
-      if(!a||!b||a[1]+a[3]!==b[1]+b[3]||!(i.complete&&i.naturalWidth)){P.set.call(i,v);return;}
+      if(!a||!b||a[1]+a[3]!==b[1]+b[3]){P.set.call(i,v);return;}
       var k=ready(v);
       if(k.set)P.set.call(i,v);
       else k.ok.then(function(){if(want===v&&P.get.call(i)!==v)P.set.call(i,v);});
     }
     Object.defineProperty(i,'src',{configurable:true,enumerable:true,get:function(){return P.get.call(i);},set:go});
     i.setAttribute=function(n,v){if(String(n).toLowerCase()==='src')go(v);else put.call(i,n,v);};
+  }
+  /* listing pages number their slides, sold pages just keep them in order */
+  function slides(e){
+    var o={};
+    e.querySelectorAll('.swiper-slide').forEach(function(s,n){
+      var k=s.getAttribute('data-swiper-slide-index');
+      o[k===null?n:k]=[].slice.call(s.querySelectorAll('.swiper-img img'));
+    });
+    return o;
   }
   /* a page whose photos are still on their way is waited for, up to a second, rather than shown half empty */
   var due=0;
@@ -1813,7 +1822,7 @@
       var a=arguments,t=Date.now();
       if(due)return;
       (function check(){
-        var s=w.el.querySelector('.swiper-slide[data-swiper-slide-index="'+((w.activeIndex||0)+d)+'"]'),late=s&&[].some.call(s.querySelectorAll('.swiper-img img'),function(i){return !(i.complete&&i.naturalWidth);});
+        var late=(slides(w.el)[(w.activeIndex||0)+d]||[]).some(function(i){return !(i.complete&&i.naturalWidth);});
         due=late&&Date.now()-t<1000?setTimeout(check,40):0;
         if(!due)go.apply(w,a);
       })();
@@ -1831,9 +1840,8 @@
       w.on('transitionEnd',ahead);
       w.on('resize',function(){sizes=null;last='';});
     }
-    var T=done.data.pictureTerms,at=w.activeIndex||0,slide={};
+    var T=done.data.pictureTerms,at=w.activeIndex||0,slide=slides(e);
     if(T.length<2)return;
-    e.querySelectorAll('.swiper-slide').forEach(function(s){slide[s.getAttribute('data-swiper-slide-index')]=[].slice.call(s.querySelectorAll('.swiper-img img'));});
     var now=slide[at]||[];
     if(!w.animating&&now.length===5&&now.every(function(i){return i.complete&&i.naturalWidth;})){
       var got=now.map(function(i,n){var m=i.src.match(CUT),z=m&&(m[2]||'');return m&&file(T[at][n],z)===i.src?z:null;});
@@ -1844,6 +1852,7 @@
     }
     for(var k in slide)slide[k].forEach(function(i){
       hold(i);
+      if(Math.abs(k-at)>2)return;
       if(i.decoding!=='sync')i.decoding='sync';
       if(i.loading!=='eager')i.loading='eager';
     });
