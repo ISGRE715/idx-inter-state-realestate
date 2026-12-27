@@ -1983,3 +1983,40 @@
   soon();
 })();
 /* MAP STANDARD END */
+
+/* ISG: "Request a Map" on every listing that is for sale, never on a sold page (Alex 2026-12-27). A white panel between the facts and
+   What's nearby. The button writes the request into the page's own "Get more information" form and goes to it, so it reaches
+   Follow Up Boss the way every question about a listing does, with the property on it. Names no agent. Styles: site.css "MAP REQUEST". */
+(function(){
+  if(!/^\/listing-detail\/\d+/.test(location.pathname))return;
+  var ID='isg-mapreq';
+  function street(){
+    var e=document.querySelector('.detail-info-header .address .street'),s=e?e.textContent.replace(/\s+/g,' ').replace(/[\s,]+$/,'').trim():'';
+    return /undisclosed|not disclosed|address (not|un)/i.test(s)?'':s;
+  }
+  function ask(){
+    var f=document.querySelector('.md-form'),t=f&&f.querySelector('textarea');if(!t)return;
+    var want='Map request: please send me a map of '+(street()||'this property')+' showing the property lines.',was=t.value.trim();
+    if(was==='I\'m interested in this listing.')was='';  /* Lofty's own starter line, not the visitor's words */
+    if(was.indexOf(want)<0){
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,was?want+'\n'+was:want);
+      t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    f.scrollIntoView({block:'center'});
+    var empty=[].filter.call(f.querySelectorAll('input'),function(i){return i.offsetWidth&&!i.value&&/^(text|email|tel|)$/.test(i.type);})[0];
+    if(empty)empty.focus({preventScroll:true});
+  }
+  function look(){
+    var map=document.querySelector('.md-map'),was=document.getElementById(ID);
+    if(!map||!document.body.classList.contains('listing-detail')||document.body.classList.contains('listing-detail-sold')||!document.querySelector('.md-form textarea')){if(was)was.remove();return;}
+    if(!was){
+      was=document.createElement('section');was.id=ID;
+      was.innerHTML='<div class="mg-container"><div class="isg-mapreq__box"><div><h2>See where the property lines run</h2><p></p></div><button type="button">Request a Map</button></div></div>';
+      was.querySelector('button').addEventListener('click',ask);
+    }
+    if(was.nextElementSibling!==map)map.parentNode.insertBefore(was,map);
+    var p=was.querySelector('p'),say='Ask us for a map of '+(street()||'this property')+' and we\u2019ll send you the boundary from county parcel records drawn over an aerial photo, with the slopes and any mapped wetlands and streams marked, so you can see more of what you\u2019d be buying before you make the drive.';
+    if(p.textContent!==say)p.textContent=say;
+  }
+  setInterval(look,500);look();
+})();
