@@ -4533,6 +4533,68 @@ body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-bann
   background: #fff !important;
 }
 
+/* Too few photos to fill the row (html.isg-few, set in site.js): a blurred copy of the first photo behind them, right down to
+   the shadow with no white strip (Alex 2026-12-27). White stays between two photos; one photo alone shows whole. */
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0c0f24 !important;
+}
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  z-index: -2;
+  background: var(--isg-few) center / cover no-repeat;
+  filter: blur(22px) brightness(.62) saturate(1.1);
+}
+html.isg-few.isg-ldl body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc:not(.slide-1)::after {
+  content: "";
+  position: absolute;
+  inset: 0 var(--isg-count-in, 0px);
+  z-index: -1;
+  background: #fff;
+}
+/* A window taller than wide: two or three photos fill the row, four leave one empty corner. Only that corner is blurred */
+html.isg-few:not(.isg-ldl) body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc:not(.slide-1) {
+  background: #fff !important;
+}
+html.isg-few:not(.isg-ldl) body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc:is(.slide-2, .slide-3)::before {
+  display: none;
+}
+html.isg-few:not(.isg-ldl) body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc.slide-4::before {
+  clip-path: inset(calc(50% + 2px) 48px 48px calc(75% - 22px));
+}
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc :is(.slide-left, .slide-right, .img-item) {
+  margin-bottom: 0 !important;
+}
+/* Lofty's clearfix makes an empty grid row, whose 4px gap was the strip under the photos */
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc > .slide-right::before,
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc > .slide-right::after {
+  display: none !important;
+}
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc.slide-1 {
+  --isg-count-in: 0px;
+  padding: 0 !important;
+}
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc.slide-1 .slide-left {
+  width: 100% !important;
+  height: 100% !important;
+}
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc.slide-1 .slide-left :not(.house-count, .house-count *) {
+  background-color: transparent !important;
+}
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc.slide-1 .slide-left img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+/* One page of photos: Lofty leaves a next arrow that does nothing */
+body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .swiper-button-lock {
+  display: none !important;
+}
+
 /* Three pieces matched to northernwi.realestate (Alex 2026-12-27). Photo count on computers: "11 PHOTOS" in a light box at the
    bottom right of the photos, not a dark tab on the first one; site.js sets the words. Phones keep their own count. The box is
    placed from the whole row of photos, so .slide-left must not be positioned; --isg-p1 to p5 are the row's side margins. */

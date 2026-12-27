@@ -1730,6 +1730,41 @@
   window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(fit,80);});
 })();
 
+/* ISG: listing and sold photos on computers (Alex 2026-12-27). Lofty shows five photos a page, so the last page held whatever was
+   left over, down to one photo. It backs up instead and is always full, as on northernwi.realestate; a click there is moved back by the
+   same number so it opens the photo clicked. A listing with fewer than five photos in all gets html.isg-few, and site.css draws a
+   blurred copy of its first photo behind them. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var H=document.documentElement,done=null,t0=Date.now();
+  function look(){
+    var e=document.querySelector('.listing-detail-banner .swiper-pc'),k=e&&e.__vueParentComponent;
+    while(k&&!(k.data&&k.data.pictureTerms))k=k.parent;
+    if(!k||k===done)return;
+    var T=k.data.pictureTerms,A=k.data.allImages,L=T.length-1;
+    if(L<0||!A||!A.length)return;
+    var n=T[L].length,back=5-n;
+    done=k;
+    H.classList.toggle('isg-few',!L&&n<5);
+    if(!L){
+      if(n<5)H.style.setProperty('--isg-few','url("'+String(A[0]).replace(/["\\\n]/g,encodeURIComponent)+'")');
+      return;
+    }
+    if(!back||typeof k.ctx.touched!=='function')return;
+    T[L]=A.slice(-5);
+    var was=k.ctx.touched;
+    k.ctx.touched=function(i){
+      var a=[].slice.call(arguments);
+      if(i>=5*L)a[0]=i-back;
+      return was.apply(this,a);
+    };
+  }
+  (function loop(){
+    try{look();}catch(e){}
+    setTimeout(loop,!done&&Date.now()-t0<20000?50:1000);
+  })();
+})();
+
 /* ISG: "May be a duplicate" on listing pages (owner 2026-12-23). When a property is for sale under a second MLS number, the page says
    so, marks each detail that differs with what the other listing says, and links to it. MLS values are left as they are. Source:
    ISGRE715/northernwi-realestate-site src/listing-dup/. For a newer build change the commit and file name together. */
