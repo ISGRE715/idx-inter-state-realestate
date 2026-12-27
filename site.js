@@ -1393,14 +1393,58 @@
   function words(t){return (t||'').toLowerCase().replace(/[^a-z\s'-]/g,' ').split(/\s+/).filter(Boolean);}
   function nameMatch(name,listed){var n=words(name);if(n.length<2)return false;var w=words(listed),first=n[0],last=n[n.length-1];if(w.indexOf(last)<0)return false;return w.some(function(x){return x===first||(first.length>=3&&x.slice(0,3)===first.slice(0,3));});}
   function listingInfo(){try{var md=window.$pinia.state._rawValue.page.moduleData;for(var i=0;i<md.length;i++){var d=md[i]&&md[i].data&&md[i].data.listingDetail;if(d&&d.info)return d.info;}}catch(e){}return null;}
+  /* Licensed states (Alex 2026-12-27). An agent is named on the tour form only when the listing is in a state
+     that agent is licensed in. States come from the agent's own Lofty profile (License ID rows: the state goes
+     in the Label, "WI" or "Wisconsin"); LICENSED below is used only while a profile names no state. Fail safe:
+     site.css hides the agent until data-isg-lic is "1", so an unknown state, an unknown agent or a script that
+     never loads shows no agent. Never turn that round. */
+  var LICENSED={"alexander dempsey":["WI","AZ"],"dave shaffer":["WI"],"giselle smith":["WI"]};
+  var STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+  /* the one state a text names, or ''. Codes count only in capitals ("or", "in" and "me" are words);
+     West Virginia is not Virginia; a text naming two states names none. */
+  function stateOf(t){
+    t=String(t||'');var hit={},low=' '+t.toLowerCase().replace(/[^a-z]+/g,' ')+' ';
+    Object.keys(STATES).sort(function(a,b){return STATES[b].length-STATES[a].length;}).forEach(function(c){
+      var n=' '+STATES[c].toLowerCase()+' ';if(low.indexOf(n)>-1){hit[c]=1;low=low.split(n).join(' ');}
+    });
+    (t.match(/\b[A-Z]{2}\b/g)||[]).forEach(function(c){if(STATES[c])hit[c]=1;});
+    var k=Object.keys(hit);return k.length===1?k[0]:'';
+  }
+  /* states on the Lofty profile of the agent with this name, wherever the page data holds that profile */
+  function profileStates(key){
+    var out=[],seen=[],n=0,pg;
+    try{pg=window.$pinia.state._rawValue.page;}catch(e){return out;}
+    (function walk(o,d){
+      if(!o||typeof o!=='object'||d>6||n++>4000||seen.indexOf(o)>-1)return;seen.push(o);
+      if(Array.isArray(o.licenses)&&words((o.firstName||'')+' '+(o.lastName||'')).join(' ')===key){
+        o.licenses.forEach(function(l){
+          var st=stateOf(l&&typeof l==='object'?Object.keys(l).filter(function(k){return typeof l[k]==='string';}).map(function(k){return l[k];}).join(' '):l);if(st&&out.indexOf(st)<0)out.push(st);
+        });
+      }
+      Object.keys(o).forEach(function(k){var v=o[k];if(v&&typeof v==='object')walk(v,d+1);});
+    })(pg&&pg.page,0);
+    return out;
+  }
+  var licCache={};
+  function licensedIn(key,state){
+    if(!key||!state)return false;
+    if(!licCache[key]){var p=profileStates(key);licCache[key]=p.length?p:(LICENSED[key]||[]);}
+    return licCache[key].indexOf(state)>-1;
+  }
   function roles(){
     var cards=document.querySelectorAll('.schedule-agent-info');if(!cards.length)return;
-    var info=listingInfo(),lb=document.querySelector('.mls-provided');
+    var info=listingInfo(),state=info?stateOf(info.state):'';
+    cards.forEach(function(a){
+      var nm=a.querySelector('.agent-name'),ok=!!nm&&licensedIn(words(nm.textContent).join(' '),state);
+      if(a.getAttribute('data-isg-lic')!==(ok?'1':'0'))a.setAttribute('data-isg-lic',ok?'1':'0');
+      var r=a.previousElementSibling;if(!ok&&r&&r.classList.contains('isg-agent-role'))r.remove();
+    });
+    var lb=document.querySelector('.mls-provided');
     var listed=(info&&info.agentName)||(lb?lb.textContent.replace(/^\s*Listed by\s*/i,''):'');
     var lid=info&&info.agentId?String(info.agentId):'';
     if(!listed&&!lid)return;
     cards.forEach(function(a){
-      var nm=a.querySelector('.agent-name');if(!nm)return;
+      var nm=a.querySelector('.agent-name');if(!nm||a.getAttribute('data-isg-lic')!=='1')return;
       var key=words(nm.textContent).join(' ');
       var lister=(info&&info.listingAgentYN===true)||(lid&&(TEAM_IDS[key]||[]).indexOf(lid)>-1)||nameMatch(nm.textContent,listed);
       var label=lister?'Listing Agent':'Buyer Agent';
@@ -1427,7 +1471,7 @@
     document.querySelectorAll('.detail-info-right .detail-schedule-container:not([data-isg-ready])').forEach(function(b){
       var t0=b.__isgT0||(b.__isgT0=Date.now()),age=Date.now()-t0;
       var ag=b.querySelector('.schedule-agent-info');
-      var roleOk=!ag||(ag.previousElementSibling&&ag.previousElementSibling.classList.contains('isg-agent-role'));
+      var roleOk=!ag||ag.getAttribute('data-isg-lic')==='0'||(ag.previousElementSibling&&ag.previousElementSibling.classList.contains('isg-agent-role'));
       if((b.querySelector('.swiper-slide.date')&&roleOk&&(b.__isgStart||age>1500))||age>3000)b.setAttribute('data-isg-ready','1');
     });
     document.querySelectorAll('.site-map.here-map').forEach(function(sm){
