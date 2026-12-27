@@ -4526,8 +4526,18 @@ html.isg-few.isg-ldl body:is(.listing-detail, .listing-detail-sold):not(.mobile)
   inset: 0 var(--isg-count-in, 0px);
   background: #fff;
 }
-html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc > * {
+html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc :is(.slide-left, .img-item) {
   z-index: 1;
+}
+/* A window taller than wide: two or three photos fill the row, four leave one empty corner. Only that corner is blurred */
+html.isg-few:not(.isg-ldl) body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc:not(.slide-1) {
+  background: #fff !important;
+}
+html.isg-few:not(.isg-ldl) body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc:is(.slide-2, .slide-3)::before {
+  display: none;
+}
+html.isg-few:not(.isg-ldl) body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc.slide-4::before {
+  clip-path: inset(calc(50% + 2px) 48px 48px calc(75% - 22px));
 }
 html.isg-few body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-banner .slide-pc :is(.slide-left, .slide-right, .img-item) {
   margin-bottom: 0 !important;
