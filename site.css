@@ -4058,6 +4058,50 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
   }
 }
 
+/* Header, signed out: Register / Sign in is longer than the account circle,
+   so the words step down together and the logos shrink whole. Every part
+   stays on one line inside the window. Check signed out: 640 to 1080. */
+@media (max-width: 1079.98px) {
+  body:not(.mobile) .md-header:has(.item-login) .logo {
+    flex: 0 1 auto !important;
+    min-width: 0;
+    margin-right: 24px !important;
+    overflow: visible !important;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) .logo img {
+    width: min(334px, calc(90vw - 455px)) !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) .nav-container {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) .head-menu .menu-item {
+    margin-right: 20px !important;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) :is(.head-menu .menu-item > a, .head-account .menu-item, .head-account .menu-item span, .head-account .item-line) {
+    font-size: 15px !important;
+    letter-spacing: .1em !important;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 719.98px) {
+  body:not(.mobile) .md-header:has(.item-login) .logo img {
+    width: min(260px, calc(90vw - 345px)) !important;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) :is(.head-menu .menu-item > a, .head-account .menu-item, .head-account .menu-item span, .head-account .item-line) {
+    font-size: 11px !important;
+    letter-spacing: .08em !important;
+  }
+}
+
 /* Search pages: the filter buttons and the List, Mixed, Map switch take a
    second row when they do not fit, instead of running off the window */
 @media (max-width: 1099.98px) {
