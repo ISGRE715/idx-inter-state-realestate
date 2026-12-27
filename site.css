@@ -3167,8 +3167,26 @@ body:is(.listing-detail,.listing-detail-sold) :is(.md-form .info-agent,.est-requ
 .detail-info-right[style*="fixed"]{left:var(--isg-card-left,auto)!important;top:var(--isg-card-top,100px)!important}
 /* ISG: the sold page's "What is Your Home Worth?" box holds under the top bar with no jump (Alex 2026-12-27).
    Lofty pins it by script only after it has scrolled out of sight, so it snapped back; sticky holds it from
-   the moment it reaches its place and lets go at the end of the column. 127px = the 111px bar plus 16. */
-body:not(.mobile).listing-detail-sold .est-request{position:sticky!important;top:127px!important;left:auto!important;bottom:auto!important}
+   the moment it reaches its place and lets go at the end of the column. 110px = under the edge of the 111px bar. */
+body:not(.mobile).listing-detail-sold .est-request{position:sticky!important;top:110px!important;left:auto!important;bottom:auto!important}
+/* Both boxes sit flush under the 111px top bar, no strip of page between (Alex 2026-12-27, "gap"). The tour box
+   holds the same way as the home value box; --isg-card-top is the bar's height plus 16 (site.js). */
+body:not(.mobile).listing-detail .detail-info-right{position:sticky!important;top:calc(var(--isg-card-top,127px) - 17px)!important;left:auto!important;bottom:auto!important}
+/* Listing and sold pages, cards (Alex 2026-12-27, "what the fuck are these cards?"): the price sits 16px under the
+   photo, as far as the last line sits from the bottom, and beds, baths and size stay together on the left. */
+html :is(.listing-detail,.listing-detail-sold) .md-house-listing .house-info .house-price{margin-top:0!important;padding-top:0!important}
+.listing-detail-sold .md-house-listing .house-grid-item .price-fav.price-fav{margin-top:0!important}
+.listing-detail-sold .md-house-listing .house-grid-item .house-footer.house-footer{padding-top:0!important;padding-bottom:0!important}
+.listing-detail-sold .md-house-listing .house-grid-item .house-basic .vertical-line{flex:0 0 auto!important;width:auto!important}
+/* Market trends (same day): room under the title, and white words on the navy bubble */
+html :is(.listing-detail,.listing-detail-sold) .md-market-trends .title_container{padding-bottom:20px!important}
+html .chart-tooltip,html .chart-tooltip :is(.month,.label,.series-value){color:#fff!important}
+html :is(.listing-detail,.listing-detail-sold) .chart-tooltip .label.price .series-name{background:#fff!important}
+/* Sold pages: Share at the top of the page, at the right end of the beds and baths row as on for sale pages */
+.listing-detail-sold .isg-sold-share{display:none!important}
+@media (min-width:768px){
+  body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .isg-sold-share{display:flex!important;grid-area:4 / 2;justify-self:end;align-self:start;margin:24px 0 0!important}
+}
 
 /* ISG: no visible build-up (owner 2026-11-28). The desktop tour card holds its final height with its
    contents hidden until site.js marks it ready; Google map frames stay hidden until the satellite view

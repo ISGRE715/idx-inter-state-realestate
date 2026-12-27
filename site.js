@@ -214,6 +214,23 @@
       buttons.appendChild(copy);
     }
 
+    // 1b. Sold pages have no button row at all, so Share showed only in the
+    //     scrolling bar. Give them the same Share at the top (computers;
+    //     phones have it in their top bar).
+    var soldCount = q(".listing-detail-sold .md-sold-detail .detail-info > .count");
+    if (soldCount && share && !document.body.classList.contains("mobile") && !q(".isg-sold-share")) {
+      var row1 = document.createElement("div");
+      row1.className = "tour-btn-container isg-sold-share";
+      var sc = share.cloneNode(true);
+      sc.className = "btn-item share";
+      var sl = document.createElement("span");
+      sl.className = "btn-text";
+      sl.textContent = "Share";
+      sc.insertBefore(sl, sc.querySelector(".popper"));
+      row1.appendChild(sc);
+      soldCount.parentElement.insertBefore(row1, soldCount.nextSibling);
+    }
+
     // 2a. "Listed by" at the top of the header on every listing. Lofty puts
     //     it at the top or at the very bottom depending on the MLS; when it
     //     is at the bottom, show a copy at the top and hide the original
