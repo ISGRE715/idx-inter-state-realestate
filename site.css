@@ -3179,13 +3179,22 @@ html :is(.listing-detail,.listing-detail-sold) .md-house-listing .house-info .ho
 .listing-detail-sold .md-house-listing .house-grid-item .house-footer.house-footer{padding-top:0!important;padding-bottom:0!important}
 .listing-detail-sold .md-house-listing .house-grid-item .house-basic .vertical-line{flex:0 0 auto!important;width:auto!important}
 /* Market trends (same day): room under the title, and white words on the navy bubble */
-html :is(.listing-detail,.listing-detail-sold) .md-market-trends .title_container{padding-bottom:20px!important}
+html body:not(.mobile):is(.listing-detail,.listing-detail-sold) .md-market-trends .title_container{padding-bottom:20px!important}
 html .chart-tooltip,html .chart-tooltip :is(.month,.label,.series-value){color:#fff!important}
 html :is(.listing-detail,.listing-detail-sold) .chart-tooltip .label.price .series-name{background:#fff!important}
 /* Sold pages: Share at the top of the page, at the right end of the beds and baths row as on for sale pages */
 .listing-detail-sold .isg-sold-share{display:none!important}
-@media (min-width:768px){
-  body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .isg-sold-share{display:flex!important;grid-area:4 / 2;justify-self:end;align-self:start;margin:24px 0 0!important}
+body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .isg-sold-share{display:flex!important;grid-area:4 / 2;justify-self:end;align-self:start;width:auto!important;margin:24px 0 0!important}
+body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .isg-sold-share .share.share{display:flex!important}
+@media (max-width:1179.98px){
+  body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .isg-sold-share{grid-area:5 / 1}
+  body:not(.mobile).listing-detail-sold .md-sold-detail .count.count{margin-right:100px!important}
+}
+/* Narrow column beside the home value box: Share on its own row, as Save and Share are on for sale pages */
+@media (min-width:768px) and (max-width:991.98px){
+  body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .isg-sold-share{grid-area:6 / 1;justify-self:start;margin:-8px 0 24px!important}
+  body:not(.mobile).listing-detail-sold .md-sold-detail .count.count{margin-right:0!important}
+  body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .isg-crumbs.isg-crumbs{grid-area:7 / 1}
 }
 
 /* ISG: no visible build-up (owner 2026-11-28). The desktop tour card holds its final height with its
