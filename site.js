@@ -2011,7 +2011,7 @@
     if(!map||!document.body.classList.contains('listing-detail')||document.body.classList.contains('listing-detail-sold')||!document.querySelector('.md-form textarea')){if(was)was.remove();return;}
     if(!was){
       was=document.createElement('section');was.id=ID;
-      was.innerHTML='<div class="mg-container"><div class="isg-mapreq__box"><div><h2>See where the property lines run</h2><p>Get a good look at the land before you make the drive.</p></div><button type="button">Request a Map</button></div></div>';
+      was.innerHTML='<div class="mg-container"><div class="isg-mapreq__box"><div><h2>Want a map of this property?</h2><p>We’ll send you an aerial map with the property lines drawn on it.</p></div><button type="button">Request a Map</button></div></div>';
       was.querySelector('button').addEventListener('click',ask);
     }
     if(was.nextElementSibling!==map)map.parentNode.insertBefore(was,map);
