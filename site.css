@@ -4084,7 +4084,7 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
   }
 
   /* The first page after a resize can hold the phone's parts instead */
-  body.listing-detail:not(.mobile) .detail-info-header > .mobile {
+  body.listing-detail .detail-info-header.detail-info-header > .mobile {
     display: flex !important;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -4093,33 +4093,51 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
     padding-bottom: 28px;
   }
 
-  body.listing-detail:not(.mobile) .detail-info-header > .mobile > * {
-    order: 4;
+  body.listing-detail .detail-info-header.detail-info-header > .mobile::after {
+    content: "";
+    order: 5;
+    flex: 0 0 100%;
+    height: 0;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > * {
+    order: 6;
     position: static !important;
     justify-content: flex-start !important;
     margin: 14px 0 0 !important;
   }
 
-  body.listing-detail:not(.mobile) .detail-info-header > .mobile > :has(.house-status) {
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > :has(.house-status) {
     order: 1;
     flex: 0 0 100%;
     margin: 0 !important;
   }
 
-  body.listing-detail:not(.mobile) .detail-info-header > .mobile .house-status {
+  body.listing-detail .detail-info-header.detail-info-header > .mobile .house-status {
     position: static !important;
     margin: 0 0 12px !important;
   }
 
-  body.listing-detail:not(.mobile) .detail-info-header > .mobile > .address-container {
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .address-container {
     order: 2;
     flex: 0 0 100%;
     margin: 0 !important;
   }
 
-  body.listing-detail:not(.mobile) .detail-info-header > .mobile > .price-container {
-    order: 3;
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .house-status {
+    order: 1;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .caculator-container:not(:has(.house-status)) {
+    order: 4;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .price-container:has(.caculator-container) {
     flex: 0 0 100%;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .price-container {
+    order: 3;
     display: flex !important;
     flex-wrap: wrap;
     justify-content: space-between !important;
@@ -4128,13 +4146,18 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
     text-align: left !important;
   }
 
-  body.listing-detail:not(.mobile) .detail-info-header > .mobile > .price-container > * {
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .price-container > * {
     position: static !important;
     margin: 0 !important;
   }
 
-  body.listing-detail:not(.mobile) .detail-info-header > .mobile .tour-btn-container > :first-child {
-    margin-left: 0 !important;
+  body.listing-detail .detail-info-header.detail-info-header > .mobile .tour-btn-container {
+    justify-content: flex-start !important;
+    width: auto !important;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .tour-btn-container:not(:has(.sqft-count)) {
+    order: 7;
   }
 
   body.listing-detail:not(.mobile) .listing-detail-banner > .save-share-container {
