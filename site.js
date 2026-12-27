@@ -683,7 +683,10 @@
         var dt = "Add your name and phone to finish your account.";
         if (d2 && d2.textContent !== dt) d2.textContent = dt;
       }
-      var twin = nwireEquivalent();
+      // Someone sent here by the "See what the records say" button on
+      // northernwi.realestate (the address ends #isg-rec) gets no link back:
+      // the answer they came for is only on this site.
+      var twin = fromRecords ? null : nwireEquivalent();
       var alt = s.querySelector(".isg-pop-nwire");
       if (twin && !alt) {
         alt = document.createElement("div");
@@ -851,6 +854,7 @@
   }
 
   // This page's twin on northernwi.realestate, or null when there is none.
+  var fromRecords = location.hash === "#isg-rec";
   function nwireEquivalent() {
     var p = location.pathname;
     if (isListingPage()) {
