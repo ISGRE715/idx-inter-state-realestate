@@ -1456,6 +1456,24 @@
       if(em&&ph&&box){var row=box.querySelector('.isg-agent-contact');if(!row){row=document.createElement('div');row.className='isg-agent-contact';box.appendChild(row);}if(em.parentNode!==row){row.appendChild(em);row.appendChild(ph);}}
     });
   }
+  /* The same rule for every other place a listing or sold page names an agent (Alex 2026-12-27, "it can't be
+     showing me ..."): the contact form's agent, the agent on the sold page's estimate box, the Call buttons and
+     the tab title. site.css hides them until data-isg-lic is "1". The consent wording under the forms is legal
+     text and stays as Lofty writes it. The forms themselves keep working. */
+  function siteAgent(){try{var a=window.$pinia.state._rawValue.page.page.agentCreator;return words((a.firstName||'')+' '+(a.lastName||'')).join(' ');}catch(e){return '';}}
+  function mark(e,ok){var v=ok?'1':'0';if(e.getAttribute('data-isg-lic')!==v)e.setAttribute('data-isg-lic',v);}
+  function elsewhere(){
+    if(!/(^|\s)listing-detail(-sold)?(\s|$)/.test(document.body.className))return;
+    var info=listingInfo(),state=info?stateOf(info.state):'',site=siteAgent();
+    document.querySelectorAll('.md-form .info-agent,.est-request-container .agent-info').forEach(function(a){
+      var nm=a.querySelector('.name,.agent-name');mark(a,!!nm&&licensedIn(words(nm.textContent).join(' '),state));
+    });
+    document.querySelectorAll('.detail-bottom-menu .phone,a.isg-call').forEach(function(a){mark(a,licensedIn(site,state));});
+    if(info&&site&&!licensedIn(site,state)){
+      var t=document.title.split(/\s+-\s+/),k=t.filter(function(p){return words(p).join(' ')!==site;});
+      if(k.length&&k.length<t.length)document.title=k.join(' - ');
+    }
+  }
   function pin(){
     var c=document.querySelector('.detail-info-right');if(!c||!c.parentElement)return;
     var root=document.documentElement,p=c.parentElement.getBoundingClientRect(),b=0;
@@ -1557,7 +1575,7 @@
       p.innerHTML=html;
     });
   }
-  function tick(){roles();pin();ready();soldAgents();}
+  function tick(){roles();elsewhere();pin();ready();soldAgents();}
   addEventListener('resize',pin);addEventListener('scroll',pin,{passive:true});
   setInterval(tick,150);document.addEventListener('DOMContentLoaded',tick);tick();
 })();
