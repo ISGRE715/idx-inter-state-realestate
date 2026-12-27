@@ -4714,7 +4714,13 @@ body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-bann
   color: #333;
 }
 
+.isg-closer .house-basic .vertical-line {
+  float: none !important;
+}
+
 .isg-closer .house-basic {
+  display: flex !important;
+  flex-wrap: wrap;
   margin: 6px 0 0;
   font: 14px / 16px font-Roboto-400, Roboto, sans-serif;
   color: #505050;
