@@ -1658,6 +1658,55 @@
   document.head.appendChild(s);
 })();
 
+/* ISG: street addresses in normal lettercase, everywhere this site shows one (Alex 2026-12-27: "RD becomes Rd but not just proper case").
+   Lettercase only, never a respelling; a word the MLS already sent in mixed case is left alone. The rules and the list are the ISG proper-case
+   table, isg-library/references/proper-case.team.json in ISGRE715/isg-skills: change it there first, then here and in the
+   northernwi.realestate listing script, which has the same ISG_addrCase. Only the text changes, never the markup or a link. */
+(function(){
+  var KEEP=' CTH STH USH US FR FS WI TBD PO ATV NE NW SE SW II III IV VI VII VIII IX XI XII ';
+  var WHERE='.address .street,.address-container .street,.address .city,.address-container .city,.address a,.house-address,.house-address a,p.addr,.mg-container .subtitle,.isg-mc__street';
+  function part(w,before,after){
+    var L=w.toLowerCase(),b=/\d/.test(before),a=/\d/.test(after);
+    if(b&&/^(st|nd|rd|th)$/.test(L))return L;
+    if(b||a)return w;
+    if(before==="'"&&w==='S')return 's';
+    if(w.length===1||KEEP.indexOf(' '+w+' ')>-1||/^X+$/.test(w)||(w.length===2&&w[0]===w[1]))return w;
+    if(w.length>3&&w.slice(0,2)==='MC')return 'Mc'+w[2]+L.slice(3);
+    return w[0]+L.slice(1);
+  }
+  /* a two-letter county highway right after its road word: County Road PD, Hwy EM */
+  function code(w,p,pp){
+    return /^[A-Z]{2}$/.test(w)&&!/^(RD|DR|ST|LN|CT|PL|TR|AV)$/.test(w)&&
+      (/^(hwy|highway|cth|cty|county|trunk|trk)\.?$/i.test(p)||(/^(rd|road)\.?$/i.test(p)&&/^(county|cty|co)\.?$/i.test(pp)));
+  }
+  function addrCase(s){
+    return String(s||'').split(' ').map(function(w,i,all){
+      if(code(w,all[i-1]||'',all[i-2]||''))return w;
+      return w.toUpperCase()!==w?w:w.replace(/[A-Z]+/g,function(m,i,all){return part(m,all.charAt(i-1),all.charAt(i+m.length));});
+    }).join(' ');
+  }
+  /* a whole line: the state after the last comma stays as it is ("Duluth, MN 55802") */
+  function lineCase(s){
+    var m=s.match(/,\s*[A-Z]{2}(\s+\d{5}(-\d{4})?)?\s*$/);
+    return m?addrCase(s.slice(0,m.index))+m[0]:addrCase(s);
+  }
+  window.ISG_addrCase=addrCase;
+  function look(){
+    document.querySelectorAll(WHERE).forEach(function(e){
+      for(var n=e.firstChild;n;n=n.nextSibling){
+        if(n.nodeType!==3)continue;
+        var was=n.nodeValue,now=lineCase(was),t=was.trim();
+        if(now===was)continue;
+        n.nodeValue=now;
+        if(e.classList.contains('street')&&t&&document.title.indexOf(t)>-1)document.title=document.title.split(t).join(now.trim());
+      }
+    });
+  }
+  /* runs before the change is painted, so a list or card never shows the capitals first */
+  new MutationObserver(look).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  look();
+})();
+
 /* MAP STANDARD START: built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */
 /* Map bubbles and the card they open on idx.inter-state.realestate. The look is in map-standard.css;
    this marks what the stylesheet can't see: homes under contract drawn as dots, sold maps, and the card's facts and button. */
