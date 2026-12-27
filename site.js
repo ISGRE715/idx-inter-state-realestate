@@ -1949,7 +1949,7 @@
       mk('h3','house-address',info,x.address||[x.streetAddress,x.city,x.state].filter(Boolean).join(', '));
       var by=x.agentName&&x.agentOrganizationName?x.agentName+' of '+x.agentOrganizationName:x.agentOrganizationName||x.agentName;
       if(by)mk('div','house-provided',info,'Listed by '+by);
-      var f=mk('div','house-basic',info),ac=num(x.lotSize)/43560,F=[num(x.bedrooms)&&count(num(x.bedrooms),'Bed'),num(x.bathrooms)&&count(num(x.bathrooms),'Bath'),num(x.sqft)&&num(x.sqft).toLocaleString('en-US')+' SqFt'].filter(Boolean);
+      var f=mk('div','house-basic',info),ac=num(x.lotSize)/43560,F=/land|lot|acre/i.test(x.propertyType||'')?[]:[num(x.bedrooms)&&count(num(x.bedrooms),'Bed'),num(x.bathrooms)&&count(num(x.bathrooms),'Bath'),num(x.sqft)>1&&num(x.sqft).toLocaleString('en-US')+' SqFt'].filter(Boolean); /* some MLSs file land as 1 bed, 1 bath */
       if(!F.length&&ac)F=[(ac<10?+ac.toFixed(2):Math.round(ac))+' Acres'];
       F.forEach(function(v){mk('span','vertical-line',f,v);});
     });

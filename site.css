@@ -4690,6 +4690,12 @@ body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-bann
   color: var(--isg-bub-ink) !important;
 }
 
+:is(.listing-detail, .listing-detail-sold) .isg-closer :is(li.house-card, .house-info, .house-basic, .house-provided, .house-address) {
+  height: auto !important;
+  max-height: none !important;
+  box-sizing: border-box;
+}
+
 .isg-closer .house-price {
   margin: 0;
   font: 22px / 26px font-Manrope-800, Manrope, sans-serif;
