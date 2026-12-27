@@ -4517,6 +4517,7 @@ body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-bann
   left: auto !important;
   right: calc(var(--isg-count-in, 0px) + 16px) !important;
   bottom: 20px !important;
+  z-index: 2 !important;   /* sold pages give it none, so the last photo covered it */
   padding: 0 10px !important;
   border-radius: 0 !important;
   background: #eeeeee !important;
