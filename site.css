@@ -3156,6 +3156,9 @@ html.isg-silent .start-time .modal-overlay{display:none!important}
 .schedule-agent-info .info{display:block!important;margin:0!important;padding:0!important}
 .schedule-agent-info .agent-name{margin:0 0 2px!important;font-size:16px!important;line-height:1.25!important}
 .schedule-agent-info .company{margin:0 0 4px!important;color:#666!important;font-size:13px!important;line-height:1.3!important}
+/* The agent shows on the tour form only when site.js has confirmed a license in the listing's state
+   (data-isg-lic="1"). Hidden by default on purpose: never reverse this. */
+body .schedule-agent-info:not([data-isg-lic="1"]){display:none!important}
 .isg-agent-contact{display:flex;align-items:center;font-size:13px;line-height:1.3;color:#666}
 .isg-agent-contact a{margin:0!important;color:#666!important;font-size:13px!important;font-weight:400!important;text-decoration:none!important}
 .isg-agent-contact a:hover{color:#0c0f24!important;text-decoration:underline!important}
