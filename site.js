@@ -683,7 +683,10 @@
         var dt = "Add your name and phone to finish your account.";
         if (d2 && d2.textContent !== dt) d2.textContent = dt;
       }
-      var twin = nwireEquivalent();
+      // Someone sent here by the "See what the records say" button on
+      // northernwi.realestate (the address ends #isg-rec) gets no link back:
+      // the answer they came for is only on this site.
+      var twin = fromRecords ? null : nwireEquivalent();
       var alt = s.querySelector(".isg-pop-nwire");
       if (twin && !alt) {
         alt = document.createElement("div");
@@ -851,6 +854,7 @@
   }
 
   // This page's twin on northernwi.realestate, or null when there is none.
+  var fromRecords = location.hash === "#isg-rec";
   function nwireEquivalent() {
     var p = location.pathname;
     if (isListingPage()) {
@@ -1654,7 +1658,7 @@
   if(!/^\/listing-detail\//.test(location.pathname))return;
   var s=document.createElement('script');
   s.async=true;
-  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@75d64b9bdfb489ec3524861886193f8beb925499/js/isg-listing-dup-b0741d36.min.js';
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@ad32849cc25b7bde398e698b95dfe17074350ac1/js/isg-listing-dup-d7d5a3ef.min.js';
   document.head.appendChild(s);
 })();
 
