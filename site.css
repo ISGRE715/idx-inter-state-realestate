@@ -4748,13 +4748,13 @@ body:is(.listing-detail, .listing-detail-sold):not(.mobile) .listing-detail-bann
 
 /* MAP REQUEST: the "Request a Map" panel above What's nearby on for-sale listings (site.js) */
 #isg-mapreq{background:#eee}
-#isg-mapreq .isg-mapreq__box{display:flex;align-items:center;justify-content:space-between;gap:40px;margin:0 0 48px;padding:32px 36px;background:#fff;box-shadow:var(--isg-sh-2);text-align:left}
-#isg-mapreq h2{margin:0 0 8px;font:400 24px/1.25 font-Manrope-800,Manrope,sans-serif;color:#0c0f24}
+#isg-mapreq .isg-mapreq__box{display:flex;align-items:center;justify-content:space-between;gap:32px;margin:0 0 40px;padding:18px 24px;background:#fff;box-shadow:var(--isg-sh-2);text-align:left}
+#isg-mapreq h2{margin:0 0 2px;font:400 22px/1.25 font-Manrope-800,Manrope,sans-serif;color:#0c0f24}
 #isg-mapreq p{margin:0;max-width:720px;font:400 16px/1.55 font-Roboto-400,Roboto,sans-serif;color:#111}
 #isg-mapreq button{flex:none;height:48px;margin:0;padding:0 32px;border:0;border-radius:0;background:#0c0f24;color:#fff;font:700 16px/1 font-Manrope-400,Manrope,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s}
 #isg-mapreq button:hover{background:#283362}
 @media (max-width:800px){
-  #isg-mapreq .isg-mapreq__box{display:block;margin:0 0 32px;padding:24px 20px}
+  #isg-mapreq .isg-mapreq__box{display:block;margin:0 0 28px;padding:16px}
   #isg-mapreq h2{font-size:20px}
-  #isg-mapreq button{width:100%;margin-top:20px}
+  #isg-mapreq button{width:100%;margin-top:14px}
 }
