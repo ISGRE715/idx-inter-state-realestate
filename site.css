@@ -3796,6 +3796,10 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
 /* For sale: address on its own full row, then price left and payment right,
    then beds and baths left, Save and Share right (own row when short of room) */
 @media (max-width: 1179.98px) {
+  body.listing-detail:not(.mobile) .detail-info-left > .mls-provided-container {
+    margin-bottom: 20px !important;
+  }
+
   body.listing-detail:not(.mobile) .detail-info-header > .pc {
     display: flex !important;
     flex-wrap: wrap;
@@ -3926,6 +3930,268 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
   }
 }
 
+/* Right after a computer window is widened past 800, Lofty keeps the phone
+   page class until the next load. Same order as the block above; change both
+   together. Mouse browsers only, so phones and tablets are untouched. */
+@media (min-width: 801px) and (max-width: 1179.98px) and (hover: hover) {
+  body.listing-detail.mobile .detail-info-left > .mls-provided-container {
+    margin-bottom: 20px !important;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 12px;
+    padding-bottom: 28px;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc::after {
+    content: "";
+    order: 5;
+    flex: 0 0 100%;
+    height: 0;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc .price-caculator {
+    display: contents !important;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc :is(.house-status-container, .address-container) {
+    order: 1;
+    flex: 0 0 100%;
+    margin: 0 !important;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc .house-status {
+    margin: 0 0 12px !important;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc .address-container {
+    order: 2;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc :is(.price-container, .caculator-container) {
+    order: 3;
+    margin: 14px 0 0 !important;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc .caculator-container {
+    order: 4;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc .count-container {
+    order: 6;
+    display: flex !important;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: auto !important;
+    margin: 24px 0 0 !important;
+  }
+
+  body.listing-detail.mobile .detail-info-header > .pc .tour-btn-container {
+    order: 7;
+    position: static !important;
+    flex: 0 0 auto;
+    width: auto !important;
+    margin: 24px 0 0 !important;
+  }
+
+  /* Sold: the same order */
+  body.listing-detail-sold.mobile .md-sold-detail .detail-info {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .detail-info > * {
+    grid-column: 1 / -1;
+    order: 0;
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .detail-info > .mls-provided-container {
+    grid-row: 1;
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .count-sold-date {
+    display: contents !important;
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .sold-date {
+    grid-area: 2 / 1;
+    justify-self: start;
+    margin: 0 0 8px !important;
+    white-space: nowrap;
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .detail-info > h1.address {
+    grid-area: 3 / 1;
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .detail-info > .detail-info-header {
+    grid-area: 4 / 1;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 14px !important;
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .detail-info-header .second-box {
+    flex: 0 0 100%;
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .count {
+    grid-area: 5 / 1;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin: 24px 0 !important;
+  }
+
+  body.listing-detail-sold.mobile .md-sold-detail .detail-info > .isg-crumbs {
+    grid-area: 6 / 1;
+  }
+
+  /* Recent sales table: smaller photo and side room, so the address gets it */
+  body.listing-detail-sold.mobile .list-rencent-listings-pc :is(.list-table-pc, .list) {
+    padding-inline: 0 !important;
+  }
+
+  body.listing-detail-sold.mobile .list-rencent-listings-pc .list_item .cell:not(:last-child) {
+    padding-right: 14px !important;
+  }
+
+  body.listing-detail-sold.mobile .list-rencent-listings-pc .list_item .cell:first-child :is(.image_container, img) {
+    width: 120px !important;
+    height: 80px !important;
+  }
+
+  /* Lofty redraws these parts in the other layout's boxes: the payment sits
+     in the status box, Save in the first facts box */
+  body.mobile.listing-detail .detail-info-header > .pc .house-status {
+    order: 1;
+  }
+
+  body.mobile.listing-detail .detail-info-header > .pc .house-status-container:has(.icon-caculator) {
+    order: 4;
+    flex: 0 0 auto;
+    margin: 14px 0 0 !important;
+  }
+
+  body.mobile.listing-detail .detail-info-header > .pc .count-container:has(.btn-item) {
+    order: 7;
+  }
+
+  /* The first page after a resize can hold the phone's parts instead */
+  body.listing-detail .detail-info-header.detail-info-header > .mobile {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 12px;
+    padding-bottom: 28px;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile::after {
+    content: "";
+    order: 5;
+    flex: 0 0 100%;
+    height: 0;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > * {
+    order: 6;
+    position: static !important;
+    justify-content: flex-start !important;
+    margin: 14px 0 0 !important;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > :has(.house-status) {
+    order: 1;
+    flex: 0 0 100%;
+    margin: 0 !important;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile .house-status {
+    position: static !important;
+    margin: 0 0 12px !important;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .address-container {
+    order: 2;
+    flex: 0 0 100%;
+    margin: 0 !important;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .house-status {
+    order: 1;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .caculator-container:not(:has(.house-status)) {
+    order: 4;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .price-container:has(.caculator-container) {
+    flex: 0 0 100%;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .price-container {
+    order: 3;
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: space-between !important;
+    align-items: center;
+    gap: 14px 12px;
+    text-align: left !important;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .price-container > * {
+    position: static !important;
+    margin: 0 !important;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile .tour-btn-container {
+    justify-content: flex-start !important;
+    width: auto !important;
+  }
+
+  body.listing-detail .detail-info-header.detail-info-header > .mobile > .tour-btn-container:not(:has(.sqft-count)) {
+    order: 7;
+  }
+
+  body.listing-detail:not(.mobile) .listing-detail-banner > .save-share-container {
+    display: none !important;
+  }
+
+  body.mobile .md-header:has(.head-account .item-login) .logo {
+    flex: 0 1 auto !important;
+    min-width: 0;
+    margin-right: 24px !important;
+  }
+
+  body.mobile .md-header:has(.head-account .item-login) .logo img {
+    width: min(334px, calc(90vw - 455px)) !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  body.mobile .md-header:has(.head-account .item-login) .nav-container {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  body.mobile .md-header:has(.head-account .item-login) .head-menu .menu-item {
+    margin-right: 20px !important;
+  }
+
+  body.mobile .md-header:has(.head-account .item-login) :is(.head-menu .menu-item > a, .head-account .menu-item, .head-account .menu-item span, .head-account .item-line) {
+    font-size: 15px !important;
+    letter-spacing: .1em !important;
+    white-space: nowrap;
+  }
+}
+
 /* Recent sales in a narrow window: photo left, the same facts beside it */
 @media (max-width: 767.98px) {
   body.listing-detail-sold:not(.mobile) .list-rencent-listings-pc .list {
@@ -4049,6 +4315,50 @@ body.mobile.listing-detail-sold .md-sold-detail .count .child .house {
   }
 
   body:not(.mobile) .md-header .head-menu .menu-item > a {
+    font-size: 11px !important;
+    letter-spacing: .08em !important;
+  }
+}
+
+/* Header, signed out: Register / Sign in is longer than the account circle,
+   so the words step down together and the logos shrink whole. Every part
+   stays on one line inside the window. Check signed out: 640 to 1080. */
+@media (max-width: 1079.98px) {
+  body:not(.mobile) .md-header:has(.item-login) .logo {
+    flex: 0 1 auto !important;
+    min-width: 0;
+    margin-right: 24px !important;
+    overflow: visible !important;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) .logo img {
+    width: min(334px, calc(90vw - 455px)) !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) .nav-container {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) .head-menu .menu-item {
+    margin-right: 20px !important;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) :is(.head-menu .menu-item > a, .head-account .menu-item, .head-account .menu-item span, .head-account .item-line) {
+    font-size: 15px !important;
+    letter-spacing: .1em !important;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 719.98px) {
+  body:not(.mobile) .md-header:has(.item-login) .logo img {
+    width: min(260px, calc(90vw - 345px)) !important;
+  }
+
+  body:not(.mobile) .md-header:has(.item-login) :is(.head-menu .menu-item > a, .head-account .menu-item, .head-account .menu-item span, .head-account .item-line) {
     font-size: 11px !important;
     letter-spacing: .08em !important;
   }
