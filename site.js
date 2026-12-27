@@ -2011,12 +2011,10 @@
     if(!map||!document.body.classList.contains('listing-detail')||document.body.classList.contains('listing-detail-sold')||!document.querySelector('.md-form textarea')){if(was)was.remove();return;}
     if(!was){
       was=document.createElement('section');was.id=ID;
-      was.innerHTML='<div class="mg-container"><div class="isg-mapreq__box"><div><h2>See where the property lines run</h2><p></p></div><button type="button">Request a Map</button></div></div>';
+      was.innerHTML='<div class="mg-container"><div class="isg-mapreq__box"><div><h2>See where the property lines run</h2><p>Get a good look at the land before you make the drive.</p></div><button type="button">Request a Map</button></div></div>';
       was.querySelector('button').addEventListener('click',ask);
     }
     if(was.nextElementSibling!==map)map.parentNode.insertBefore(was,map);
-    var p=was.querySelector('p'),say='Ask us for a map of '+(street()||'this property')+' and we\u2019ll send you the boundary from county parcel records drawn over an aerial photo, with the slopes and any mapped wetlands and streams marked, so you can see more of what you\u2019d be buying before you make the drive.';
-    if(p.textContent!==say)p.textContent=say;
   }
   setInterval(look,500);look();
 })();
