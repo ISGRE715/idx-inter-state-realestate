@@ -3187,11 +3187,17 @@ iframe[src*="/maps?"][data-isg-shown]{animation:isgFadeIn .3s ease}
 .isg-ag-line+.isg-ag-line{margin-top:6px}
 .listing-detail-sold .md-sold-detail .mls-provided:not(:has(.isg-ag-line)){visibility:hidden;animation:isgShowV 0s 2s forwards}
 /* ISG: one header rhythm on active and sold listing pages, desktop (owner 2026-11-28): photos, 40px,
-   agent line(s), 20px, status tag, 12px, address */
-body:not(.mobile).listing-detail .detail-info-left > .mls-provided-container .mls-provided{margin-bottom:11px!important}
+   agent line(s), 16px, status tag, 12px, address */
+body:not(.mobile).listing-detail .detail-info-left > .mls-provided-container .mls-provided{margin-bottom:7px!important}
 body:not(.mobile).listing-detail-sold .md-sold-detail .mg-container.detail-box{padding-top:0!important}
-body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .mls-provided-container{margin-bottom:20px!important}
+body:not(.mobile).listing-detail-sold .md-sold-detail .detail-info > .mls-provided-container{margin-bottom:16px!important}
 body:not(.mobile).listing-detail-sold .md-sold-detail .count-sold-date .sold-date{margin-bottom:12px!important}
+/* The status tag sits evenly between what is above it and the address (Alex 2026-12-27, "why is there so much
+   padding above the sold bubble vs below it?"). Phones: 20px from the photo to the tag, was 41px because three
+   Lofty spacings added up. The address line's own height makes the 14px under the tag look the same. */
+body.mobile.listing-detail-sold .md-sold-detail .detail-info{margin-top:0!important;padding-top:15px!important}
+body.mobile.listing-detail .md-detail-info .detail-info-left{margin-top:0!important}
+body.mobile.listing-detail .md-detail-info .detail-info-header > .mobile{padding-top:15px!important}
 
 /* Status card above the address (active and sold pages) and card tags:
    the site's own spaced label face, as on the NORTHERNWI.REALESTATE
