@@ -1834,6 +1834,13 @@
     if(!w||!e.offsetWidth)return;
     if(seen!==w){
       seen=w;
+      /* the shared paging file asks for a page's photos by number (js/isg-photo-pages in the northernwi.realestate repo) */
+      e.isgLoad=function(p){
+        var set=(done&&done.data.pictureTerms||[])[p]||[];
+        if(!sizes)return Promise.resolve();
+        var f=set.map(function(u,n){return file(u,sizes[n])||'';});
+        return Promise.all(f.map(function(v){return v?ready(v).ok:0;})).then(function(){return f;});
+      };
       wait(w,'slideNext',1);
       wait(w,'slidePrev',-1);
       w.on('slideChange',function(){ahead();setTimeout(ahead,0);}); /* Lofty adds the page after next a moment later */
@@ -1868,6 +1875,17 @@
     try{look();ahead();}catch(e){}
     setTimeout(loop,!done&&Date.now()-t0<20000?50:400);
   })();
+})();
+
+/* ISG: how the listing photos turn when an arrow is pressed (Alex 2026-12-28: "isg idx too.. dont fork what need not be forked between
+   the two"). One file for this site and northernwi.realestate, in that site's repo (src/listing-photo-slide), pinned to a commit: to
+   change it, change that file, then the address here and in northernwi.realestate's Head box together. Without it Lofty's own arrows work. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var s=document.createElement('script');
+  s.async=true;
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@28fb45004ffa83aef5cbae5f5cd34fd9e3939b35/js/isg-photo-pages-14b884f1.js';
+  document.head.appendChild(s);
 })();
 
 /* ISG: homes near this one in place of Hot Listings (Alex 2026-12-27: from a North Dakota listing "the hot listings are all in Wisconsin
