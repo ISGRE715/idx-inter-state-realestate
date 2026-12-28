@@ -1884,7 +1884,7 @@
   if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
   var s=document.createElement('script');
   s.async=true;
-  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@28fb45004ffa83aef5cbae5f5cd34fd9e3939b35/js/isg-photo-pages-14b884f1.js';
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@a6cdec58b679ce2f7a93f14fb9408be0665f7860/js/isg-photo-pages-acdad65c.js';
   document.head.appendChild(s);
 })();
 
@@ -2077,12 +2077,21 @@
     });
     document.querySelectorAll('.listing-detail-banner .slide-pc .house-count').forEach(function(c){
       [].forEach.call(c.childNodes,function(t){
-        if(t.nodeType===3&&/See all/i.test(t.data))t.data=t.data.replace(/See all\s+/i,'');
+        if(t.nodeType!==3)return;
+        if(/See all/i.test(t.data))t.data=t.data.replace(/See all\s+/i,'');
+        /* every page of photos carries its own count: it says which ones are showing (Alex 2026-12-28: "just says X photos on each
+           mosaic page never changing"). The words come from the paging file both sites share */
+        var m=t.data.match(/(\d+) photos/i),s=c.closest('.swiper-slide'),k=s&&s.getAttribute('data-swiper-slide-index');
+        if(!m||!s||!window.isgPhotoWords)return;
+        var of=+m[1],p=k===null?[].indexOf.call(s.parentNode.querySelectorAll(':scope > .swiper-slide'),s):+k;
+        var say=window.isgPhotoWords(Math.max(0,Math.min(p*5,of-5)),Math.min(5,of),of);
+        if(t.data.trim()!==say)t.data=say;
       });
     });
   }
   function soon(){if(!queued){queued=true;requestAnimationFrame(fix);}}
-  new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-swiper-slide-index']});
+  document.addEventListener('isg-photo-words',soon);
   soon();
 })();
 
