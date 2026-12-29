@@ -2288,3 +2288,13 @@
   }
   setInterval(look,500);look();
 })();
+
+/* ISG: "We toured this property" / "We sold this property" with a Contact Us button, on listing and sold pages (Alex 2026-12-29). Same file as
+   northernwi.realestate, in its repo under src/toured: change the commit and the file name together, on both sites the same day. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var s=document.createElement('script');
+  s.async=true;
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@841a133e50613b45d88bf3fd1a88c334228edb2e/js/isg-toured-60f033de.min.js';
+  document.head.appendChild(s);
+})();
