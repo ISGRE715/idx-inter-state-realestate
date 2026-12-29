@@ -1673,6 +1673,17 @@
   document.head.appendChild(s);
 })();
 
+/* ISG: lot maps above Key Details on listing and sold pages in our seven subdivisions (Alex 2026-12-29). Same file as
+   northernwi.realestate, in its repo under src/lot-card, pinned to a commit: change the commit and the file name together,
+   on both sites the same day. A lake map stays first, the lot map goes under it. */
+(function(){
+  if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
+  var s=document.createElement('script');
+  s.async=true;
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@02b18fff622e6d91f31a380190acd870a1ec5191/js/isg-lot-card-04b65ec9.js';
+  document.head.appendChild(s);
+})();
+
 /* ISG: What's Nearby (in place of Lofty's Amenities & Attractions) and the one-page print sheet, on listing and sold
    pages (owner 2026-12-22, "Let's get these on idx.isg as well"). The code is the one northernwi.realestate uses, in its
    repo under src/listing-more, pinned to a commit: to bring over a newer build, change the commit and the file name
