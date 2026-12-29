@@ -459,6 +459,11 @@
         price.appendChild(d);
       }
     });
+    //     The similar homes cards print the word straight in the label, with no
+    //     .status-text inside; they are already in the Contingent colour.
+    document.querySelectorAll(".house-status").forEach(function (s) {
+      if (!s.firstElementChild && /^active under contract$/i.test(s.textContent.trim())) s.textContent = "Contingent";
+    });
     var est = q(".listing-detail-sold .est-price-container .value");
     var noEst = !!est && est.textContent.trim() === "?";
     if (document.documentElement.classList.contains("isg-noest") !== noEst) {
