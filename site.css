@@ -4761,6 +4761,13 @@ body.evaluation::before{content:"Opening our home evaluation page";position:fixe
 .md-search .search-result-house-grid .container-top > a.house-preview { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; padding: 0 !important; }
 .md-house-listing li.house-card .house-preview { flex: none; }
 
+/* a row of similar homes ends on one line, however many lines a street or office takes */
+@media (min-width: 768px) {
+  .md-house-listing .list-container > ul.house-list:not(.isg-closer ul) { display: flex !important; flex-wrap: wrap; align-items: stretch; }
+  .md-house-listing .list-container > ul.house-list:not(.isg-closer ul)::before { display: none !important; }
+  .md-house-listing .list-container > ul.house-list > li.house-card { flex: none; height: auto !important; }
+}
+
 /* the fade under the price */
 :is(.md-search .search-result-house-grid .container-top, .md-house-listing li.house-card .house-preview)::after {
   content: "";
