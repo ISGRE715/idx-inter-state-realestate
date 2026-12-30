@@ -2152,7 +2152,7 @@
   function dress(card,photo,info,link){
     var id=idOf(link&&link.getAttribute('href')),x=card.__isgL||by[id],own=info.querySelector('.house-sold-price, .house-price'),m=own&&own.textContent.replace(/\s+/g,'').match(/\$[\d,.]+[KM]?/),bynd=info.querySelector('.house-provided');
     var key=x&&m?[id,m[0],x.listingStatus,x.price,bynd&&bynd.textContent].join('|'):'';
-    if((card.getAttribute('data-isg-oc')||'')===key&&(!key||info.querySelector(':scope > .isg-oc')))return;
+    if((card.getAttribute('data-isg-oc')||'')===key&&(!key||info.querySelector(':scope > .isg-oc')&&photo.querySelector('.isg-oc-price')))return; /* Lofty can swap the photo part alone, after we fill it */
     card.querySelectorAll('.isg-oc,.isg-oc-date,.isg-oc-price,.isg-oc-go').forEach(function(e){e.remove();});
     if(!key){['oc','up','tap'].forEach(function(a){card.removeAttribute('data-isg-'+a);});return;}
     var sold=/sold|closed/i.test(x.listingStatus||'')||!!info.querySelector('.house-sold-price'),paid=Number(m[0].replace(/[$,]/g,'')),ask=Number(x.price)||0;
