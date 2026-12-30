@@ -2151,7 +2151,7 @@
   }
   function dress(card,photo,info,link){
     var id=idOf(link&&link.getAttribute('href')),x=card.__isgL||by[id],own=info.querySelector('.house-sold-price, .house-price'),m=own&&own.textContent.match(/\$[\d,.]+[KM]?/),bynd=info.querySelector('.house-provided');
-    var key=x&&m&&x.streetAddress?[id,m[0],x.listingStatus,x.price,bynd&&bynd.textContent].join('|'):'';
+    var key=x&&m?[id,m[0],x.listingStatus,x.price,bynd&&bynd.textContent].join('|'):'';
     if((card.getAttribute('data-isg-oc')||'')===key&&(!key||info.querySelector(':scope > .isg-oc')))return;
     card.querySelectorAll('.isg-oc,.isg-oc-date,.isg-oc-price').forEach(function(e){e.remove();});
     if(!key){card.removeAttribute('data-isg-oc');return;}
@@ -2163,7 +2163,7 @@
     if(paid>0&&was>0&&was!==paid){mk('s','',p,money(was));mk('small','',p,(paid>was?'+':'')+((paid-was)/was*100).toFixed(1)+'%');}
     else if(sold&&paid>0&&was===paid)mk('small','',p,'Sold at asking price');
     var to=info.closest('a')?null:info.querySelector('.house-address a')||link,box=mk(to?'a':'div','isg-oc'),band=mk('div','isg-oc__band',box),row;
-    mk('h3','isg-oc__street',band,x.streetAddress);
+    mk('h3','isg-oc__street',band,x.streetAddress||'Address not disclosed');
     row=mk('div','isg-oc__row',band);
     mk('span','isg-oc__town',row,[x.city,[x.state,x.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', '));
     var n=String(x.mlsListingId||'').replace(/^[A-Za-z]+/,'');
