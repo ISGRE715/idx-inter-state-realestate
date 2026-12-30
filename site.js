@@ -2126,8 +2126,8 @@
     var S=window.$pinia&&window.$pinia.state.value;
     if(!S)return;
     Object.keys(S).forEach(function(k){
-      if(!/^md-(search|house-listing)/.test(k))return;
-      var L=S[k]&&S[k].result&&S[k].result.listings;
+      if(!/^md-(search|house-listing|profile)/.test(k))return;
+      var d=S[k]&&(S[k].result||S[k].favoritesData),L=d&&d.listings;
       if(Array.isArray(L))L.forEach(function(x){if(x&&x.id)by[x.id]=x;});
     });
   }
@@ -2143,24 +2143,24 @@
   function dated(x){
     var st=String(x.listingStatus||'Active').trim(),open=/^active$|coming/i.test(st);
     if(/sold|coming|closed/i.test(st))return '';
-    var was=Number(x.oldPrice||x.oldPriceValue)||0,now=Number(x.price)||0,moved=open&&was>0&&now>0&&was!==now,old=String(x.oldStatusValue||'').trim(),list=when(x.mlsListDateL);
+    var was=Number(x.oldPrice||x.oldPriceValue)||0,now=Number(x.price)||0,moved=open&&was>0&&now>0&&was!==now,old=String(x.oldStatusValue||'').trim(),list=when(x.mlsListDateL||x.mlsListingDate);
     var d=[[moved?when(x.priceUpdateTime):null,now<was?'Reduced':'Increased'],
       [when(x.statusUpdateTime),open?(old&&!/^active$|coming/i.test(old)?'Back':'Listed'):'Since'],
       [list,list&&Date.now()-list[0]<30*864e5?'New':'Listed']].filter(function(p){return p[0];}).sort(function(a,b){return b[0][0]-a[0][0];})[0];
     return d?d[1]+' '+MON[d[0][2]]+' '+d[0][3]+(d[0][1]!==new Date().getFullYear()?', '+d[0][1]:''):'';
   }
   function dress(card,photo,info,link){
-    var id=idOf(link&&link.getAttribute('href')),x=card.__isgL||by[id],own=info.querySelector('.house-sold-price, .house-price'),m=own&&own.textContent.match(/\$[\d,.]+[KM]?/),bynd=info.querySelector('.house-provided');
+    var id=idOf(link&&link.getAttribute('href')),x=card.__isgL||by[id],own=info.querySelector('.house-sold-price, .house-price'),m=own&&own.textContent.replace(/\s+/g,'').match(/\$[\d,.]+[KM]?/),bynd=info.querySelector('.house-provided');
     var key=x&&m?[id,m[0],x.listingStatus,x.price,bynd&&bynd.textContent].join('|'):'';
     if((card.getAttribute('data-isg-oc')||'')===key&&(!key||info.querySelector(':scope > .isg-oc')))return;
-    card.querySelectorAll('.isg-oc,.isg-oc-date,.isg-oc-price').forEach(function(e){e.remove();});
-    if(!key){card.removeAttribute('data-isg-oc');return;}
+    card.querySelectorAll('.isg-oc,.isg-oc-date,.isg-oc-price,.isg-oc-go').forEach(function(e){e.remove();});
+    if(!key){['oc','up','tap'].forEach(function(a){card.removeAttribute('data-isg-'+a);});return;}
     var sold=/sold|closed/i.test(x.listingStatus||'')||!!info.querySelector('.house-sold-price'),paid=Number(m[0].replace(/[$,]/g,'')),ask=Number(x.price)||0;
     var was=sold?ask:/^(active|coming)/i.test(x.listingStatus||'Active')&&!/contract/i.test(x.listingStatus||'')?Number(x.oldPrice||x.oldPriceValue)||0:0;
     var label=sold?'':dated(x);
     if(label)mk('span','isg-oc-date',photo,label);
     var p=mk('span','isg-oc-price',photo,m[0]);
-    if(paid>0&&was>0&&was!==paid){mk('s','',p,money(was));mk('small','',p,(paid>was?'+':'')+((paid-was)/was*100).toFixed(1)+'%');}
+    if(paid>0&&was>0&&was!==paid){mk('s','',p,money(was));mk('small',paid>was?'is-up':'',p,(paid>was?'+':'')+((paid-was)/was*100).toFixed(1)+'%');}
     else if(sold&&paid>0&&was===paid)mk('small','',p,'Sold at asking price');
     var to=info.closest('a')?null:info.querySelector('.house-address a')||link,box=mk(to?'a':'div','isg-oc'),band=mk('div','isg-oc__band',box),row;
     mk('h3','isg-oc__street',band,x.streetAddress||'Address not disclosed');
@@ -2184,11 +2184,14 @@
       box.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();e.stopPropagation();to.click();});
     }
     info.appendChild(box);
+    mk('span','',mk('span','isg-oc-go',link.contains(photo)||!photo.contains(link)?photo:link),'View Listing');
+    card.toggleAttribute('data-isg-up',!!facts.firstChild);
+    card.removeAttribute('data-isg-tap');
     card.setAttribute('data-isg-oc',key);
   }
   function run(){
-    var a=document.querySelectorAll('.md-search .search-result-house-grid'),b=document.querySelectorAll('.md-house-listing li.house-card');
-    if(!a.length&&!b.length)return;
+    var a=document.querySelectorAll('.md-search .search-result-house-grid'),b=document.querySelectorAll('.md-house-listing li.house-card'),f=document.querySelectorAll('.md-profile-favorites li.house-grid-item');
+    if(!a.length&&!b.length&&!f.length)return;
     read();
     a.forEach(function(c){
       if(c.closest('.marker-pop'))return;
@@ -2199,11 +2202,36 @@
       var t=c.querySelector('.house-preview'),i=c.querySelector('.house-info');
       if(t&&i)dress(c,t,i,c.querySelector('a'));
     });
+    f.forEach(function(c){
+      var t=c.querySelector('.house-preview'),i=c.querySelector('article');
+      if(t&&i)dress(c,t,i,t.closest('a'));
+    });
   }
   function safe(){try{run();}catch(e){}}
   /* Lofty reuses a card for another home, so ours is redone in the same moment, before it is painted */
   function watch(){safe();new MutationObserver(safe).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href']});}
   if(document.body)watch();else document.addEventListener('DOMContentLoaded',watch);
+
+  /* A finger, the same as on northernwi.realestate (its isg-card-view): the first tap lifts the card and shows View Listing, only that button opens
+     the home, and a tap anywhere else puts the card back. Told by the finger itself: some Android phones say they can hover. */
+  if(!window.PointerEvent)return;
+  var up=null,finger=false,px=0,py=0,root=document.documentElement;
+  function drop(){if(up)up.removeAttribute('data-isg-tap');up=null;}
+  addEventListener('pointerdown',function(e){finger=e.pointerType!=='mouse';px=e.clientX;py=e.clientY;root.classList.toggle('isg-finger',finger);},{capture:true,passive:true});
+  /* a scroll ends in pointercancel, so it leaves the card up */
+  addEventListener('pointerup',function(e){if(up&&finger&&!up.contains(e.target)&&Math.abs(e.clientX-px)+Math.abs(e.clientY-py)<=12)drop();},{capture:true,passive:true});
+  addEventListener('keydown',function(){finger=false;},true);
+  addEventListener('click',function(e){
+    var t=e.target,card=finger&&t&&t.closest?t.closest('[data-isg-oc]'):null;
+    if(!card||t.closest('.icon-fav,.icon-fav-cell,.swiper-prev,.swiper-next,.marker-pop'))return;
+    if(card===up&&card.hasAttribute('data-isg-tap')){
+      var b=card.querySelector('.isg-oc-go > span'),q=b&&b.getBoundingClientRect();
+      if(q&&e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom)return;
+      e.preventDefault();e.stopImmediatePropagation();drop();return;
+    }
+    e.preventDefault();e.stopImmediatePropagation();drop();up=card;card.setAttribute('data-isg-tap','');
+  },true);
+  addEventListener('pageshow',function(e){if(e.persisted)drop();});
 })();
 
 /* MAP STANDARD START: built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */

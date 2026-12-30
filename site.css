@@ -4748,20 +4748,22 @@ body.evaluation::before{content:"Opening our home evaluation page";position:fixe
 @keyframes isg-sell-hold{to{visibility:hidden}}
 
 /* ONE LISTING CARD, the northernwi.realestate one, on every page here that shows homes: for sale and sold search, area pages, similar homes on
-   listing and sold pages (Alex 2026-12-29: "Also not our cards"). Price on the photo, gray band with street, town and MLS number, facts below.
+   listing and sold pages, and a visitor's Favorites (Alex 2026-12-29: "Also not our cards"; "cards on the portal are drifted in general").
+   Sizes, colors and motion are measured off that site's card: photo 10 by 7, gray band 90px, facts 60px that slide up on hover or a first tap.
    These rules alone put Lofty's own text in that shape, so nothing jumps; site.js ("ONE LISTING CARD") then fills in the rest as .isg-oc parts. */
-:is(.md-search .search-result-house-grid article, .md-house-listing li.house-card > a) {
+:is(.md-search .search-result-house-grid article, .md-house-listing li.house-card > a, .md-profile-favorites li.house-grid-item article) {
   position: relative;
   display: flex !important;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
 }
 .md-search .search-result-house-grid { height: auto !important; }
-.md-search .search-result-house-grid .container-top { flex: none; height: auto !important; aspect-ratio: 4 / 3; }
+.md-search .search-result-house-grid .container-top { flex: none; height: auto !important; aspect-ratio: 10 / 7; }
 .md-search .search-result-house-grid .container-top > a.house-preview { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; padding: 0 !important; }
-.md-house-listing li.house-card .house-preview { flex: none; }
+.md-house-listing li.house-card .house-preview, .md-profile-favorites li.house-grid-item .house-preview { flex: none; padding-top: 70% !important; }
 
-/* a row of similar homes ends on one line, however many lines a street or office takes */
+/* a row of homes ends on one line, however many lines a street or office takes */
 @media (min-width: 768px) {
   .md-house-listing .list-container > ul.house-list:not(.isg-closer ul) { display: flex !important; flex-wrap: wrap; align-items: stretch; }
   .md-house-listing .list-container > ul.house-list:not(.isg-closer ul)::before { display: none !important; }
@@ -4769,73 +4771,100 @@ body.evaluation::before{content:"Opening our home evaluation page";position:fixe
 }
 
 /* the fade under the price */
-:is(.md-search .search-result-house-grid .container-top, .md-house-listing li.house-card .house-preview)::after {
+:is(.md-search .search-result-house-grid .container-top, .md-house-listing li.house-card .house-preview, .md-profile-favorites li.house-grid-item .house-preview)::after {
   content: "";
   position: absolute;
   inset: auto 0 0 0 !important;
   z-index: 1 !important;
   width: auto !important;
-  height: 45% !important;
-  background: linear-gradient(to top, rgba(12, 15, 36, .82), rgba(12, 15, 36, 0)) !important;
+  height: 70px !important;
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .8)) !important;
   pointer-events: none;
 }
 
-/* status at the top right, 10px in; the heart at the bottom right */
+/* status at the top right, 10px in; the heart at the bottom right; no photo count, as on the other site */
 .md-search .search-result-house-grid .house-status-container { inset: 10px 10px auto auto !important; display: block !important; width: max-content !important; max-width: none !important; }
 .md-search .search-result-house-grid .house-status { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; overflow: visible !important; white-space: nowrap !important; }
 :is(.listing-detail, .listing-detail-sold) .md-house-listing li.house-card .house-preview .house-status { inset: 10px 10px auto auto !important; margin: 0 !important; z-index: 2 !important; }
-.md-search .search-result-house-grid .icon-fav-cell { inset: auto 14px 14px auto !important; z-index: 2 !important; }
+:is(.md-search .search-result-house-grid .icon-fav-cell, .md-profile-favorites li.house-grid-item .icon-fav) { inset: auto 16px 27px auto !important; z-index: 2 !important; }
+:is(.md-search .search-result-house-grid, .md-house-listing li.house-card, .md-profile-favorites li.house-grid-item) .house-count { display: none !important; }
 
-/* the lower half: gray band over white facts */
+/* the lower half: the gray band, the facts waiting below the card's edge */
 :is(.md-search .search-result-house-grid .house-detail, :is(.listing-detail, .listing-detail-sold) .md-house-listing li.house-card .house-info) {
-  position: static !important;
+  position: relative !important;
   display: flex !important;
   flex: 1 0 auto;
   flex-direction: column;
   box-sizing: border-box;
   height: auto !important;
   max-height: none !important;
-  min-height: 176px;
-  padding: 18px 16px 0 !important;
-  background: linear-gradient(#eeeeee 112px, #fff 112px) !important;
+  min-height: 90px;
+  padding: 16px 16px 10px !important;
+  background: #eeeeee !important;
 }
 :is(.md-search .search-result-house-grid .house-detail, .md-house-listing li.house-card .house-info) > :is(.house-price, .house-sold-price) {
   position: relative;
   z-index: 2;
   order: 0 !important;
   height: 26px !important;
-  margin: -58px 44px 32px 0 !important;
-  font: 800 22px / 26px font-Manrope-800, Manrope, sans-serif !important;
-  letter-spacing: 0 !important;
+  margin: -66px 44px 40px 0 !important;
+  font: 800 24px / 26px font-Manrope-800, Manrope, sans-serif !important;
+  letter-spacing: .5px !important;
   color: #fff !important;
   pointer-events: none;
 }
-:is(.md-search .search-result-house-grid .house-detail, .md-house-listing li.house-card .house-info) > .house-basic { order: 5 !important; margin: auto 0 22px !important; justify-content: center; }
+:is(.md-search .search-result-house-grid .house-detail, .md-house-listing li.house-card .house-info) > .house-basic { position: absolute !important; top: 100%; right: 0; left: 0; margin: 0 !important; padding: 20px 8px !important; justify-content: center; }
 .md-search .search-result-house-grid .house-detail > .house-initial-price, .md-search .search-result-house-grid .house-detail > .house-initial-price ~ .tendency { display: none !important; }
 
 html body :is(.md-search .search-result-house-grid .house-detail, .md-house-listing li.house-card .house-info) > .house-address,
-html body .md-search .search-result-house-grid .house-detail > .house-address a { margin: 0 !important; font: 700 16px / 22px font-Manrope-700, Manrope, sans-serif !important; color: #0c0f24 !important; }
+html body .md-search .search-result-house-grid .house-detail > .house-address a { margin: 0 !important; font: 700 18px / 26px font-Manrope-800, Manrope, sans-serif !important; color: #000 !important; }
 
 /* filled in: Lofty's own lines step aside for ours */
 html body .md-search .search-result-house-grid[data-isg-oc] .house-detail.house-detail,
 html body .md-house-listing.md-house-listing li.house-card[data-isg-oc] .house-info.house-info { padding: 0 !important; background: none !important; }
 [data-isg-oc] :is(.house-detail, .house-info) > :not(.isg-oc) { display: none !important; }
 a.isg-oc, a.isg-oc:hover { color: inherit; text-decoration: none !important; }
-.isg-oc { display: flex; flex: 1; flex-direction: column; text-align: left; }
-.isg-oc__band { box-sizing: border-box; min-height: 112px; padding: 16px 16px 12px; background: #eeeeee; color: #0c0f24; }
-.isg-oc h3.isg-oc__street { margin: 0 !important; font: 700 18px / 24px font-Manrope-700, Manrope, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; white-space: normal !important; color: #0c0f24 !important; }
-.isg-oc__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 2px; }
-.isg-oc__town { min-width: 0; font: 400 13px / 20px font-Roboto-400, Roboto, sans-serif; letter-spacing: .02em; }
-.isg-oc__mls { flex: none; font: 400 11px / 20px font-Roboto-400, Roboto, sans-serif; letter-spacing: .04em; color: #505050; }
-.isg-oc__by { margin-top: 6px; font: 400 11px / 15px font-Roboto-400, Roboto, sans-serif; color: #505050; }
-.isg-oc__facts { display: flex; flex: 1; align-items: center; justify-content: space-evenly; box-sizing: border-box; min-height: 64px; padding: 10px 8px; background: #fff; color: #0c0f24; }
-.isg-oc__facts > span { flex: none; font: 500 10px / 14px font-Roboto-500, Roboto, sans-serif; letter-spacing: .125em; text-align: center; text-transform: uppercase; }
-.isg-oc__facts b { display: block; font: 700 16px / 22px font-Manrope-700, Manrope, sans-serif; letter-spacing: 0; }
+.isg-oc { position: relative; display: flex; flex: 1; flex-direction: column; text-align: left; }
+.isg-oc__band { flex: 1; box-sizing: border-box; min-height: 90px; padding: 16px 16px 10px; background: #eeeeee; color: #000; }
+.isg-oc h3.isg-oc__street { margin: 0 !important; font: 800 18px / 26px font-Manrope-800, Manrope, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; white-space: normal !important; color: #000 !important; }
+.isg-oc__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.isg-oc__town { min-width: 0; font: 400 13px / 23px font-Roboto-400, Roboto, sans-serif; letter-spacing: .5px; }
+.isg-oc__mls { flex: none; font: 400 11px / 20px font-Roboto-400, Roboto, sans-serif; letter-spacing: .5px; opacity: .8; }
+.isg-oc__by { font: 400 11px / 15px font-Roboto-400, Roboto, sans-serif; opacity: .8; }
+.isg-oc__facts { position: absolute; top: 100%; right: 0; left: 0; display: flex; box-sizing: border-box; height: 60px; border-top: 1px solid rgba(0, 0, 0, .1); background: #fff; color: #000; }
+.isg-oc__facts > span { flex: 1; padding: 12px 4px; font: 500 11px / 11px font-Roboto-500, Roboto, sans-serif; letter-spacing: 1.375px; text-align: center; text-transform: uppercase; white-space: nowrap; color: rgba(0, 0, 0, .75); }
+.isg-oc__facts > span + span { border-left: 1px solid rgba(0, 0, 0, .1); }
+.isg-oc__facts b { display: block; margin-bottom: 7px; font: 700 16px / 16px font-Manrope-700, Manrope, sans-serif; letter-spacing: .5px; color: #000; }
 .isg-oc-date { position: absolute; top: 10px; left: 10px; z-index: 3; padding: 4px 10px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); color: #0c0f24; font: 500 11px / 19.8px font-Roboto-500, Roboto, sans-serif; letter-spacing: .125em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
-.isg-oc-price { position: absolute; right: 50px; bottom: 14px; left: 16px; z-index: 3; color: #fff; font: 800 22px / 26px font-Manrope-800, Manrope, sans-serif; pointer-events: none; }
+.isg-oc-price { position: absolute; right: 48px; bottom: 23px; left: 16px; z-index: 3; color: #fff; font: 800 24px / 30px font-Manrope-800, Manrope, sans-serif; letter-spacing: .5px; pointer-events: none; }
 .md-house-listing .isg-oc-price { right: 16px; }
-.isg-oc-price :is(s, small) { margin-left: 8px; font: 400 13px / 1 font-Roboto-400, Roboto, sans-serif; white-space: nowrap; }
-.isg-oc-price small { font-family: font-Roboto-500, Roboto, sans-serif; }
+.isg-oc-price s { margin-left: 12px; font: 400 16.3px / 1 font-Manrope-400, Manrope, sans-serif; letter-spacing: .5px; white-space: nowrap; opacity: .78; }
+.isg-oc-price small { display: inline-block; margin-left: 6px; padding: 3px 6px; background: rgba(12, 15, 36, .72); font: 500 11px / 13px font-Roboto-500, Roboto, sans-serif; letter-spacing: .3px; white-space: nowrap; vertical-align: middle; }
+.isg-oc-price small.is-up { color: #4ade80; }
+
+/* Favorites: Lofty keeps the status beside the price there, so it is lifted onto the photo */
+.md-profile-favorites ul.house-grid { display: flex; flex-wrap: wrap; align-items: stretch; row-gap: 20px; }
+.md-profile-favorites ul.house-grid::before, .md-profile-favorites ul.house-grid::after { display: none; }
+.md-profile-favorites li.house-grid-item { height: auto !important; margin-bottom: 0 !important; }
+.md-profile-favorites li.house-grid-item article > a:first-child { position: relative; flex: none; display: block; }
+.md-profile-favorites li[data-isg-oc] article > :not(a:first-child):not(.isg-oc):not(.house-price-container), .md-profile-favorites li[data-isg-oc] .house-price-container > :not(.house-status) { display: none !important; }
+.md-profile-favorites li[data-isg-oc] .house-price-container { position: absolute; top: 10px; right: 10px; z-index: 3; width: auto; height: auto; margin: 0; padding: 0; pointer-events: none; }
+.md-profile-favorites li[data-isg-oc] .house-status { display: block !important; margin: 0 !important; }
+
+/* the lift: band, price, heart and fade go up 60px and the facts show. A mouse lifts by pointing; a finger by a first tap (site.js), which
+   also shades the photo and shows View Listing */
+:is(.isg-oc, .isg-oc-price, [data-isg-oc] :is(.icon-fav, .icon-fav-cell), .search-result-house-grid[data-isg-oc] .container-top::after, li[data-isg-oc] .house-preview::after) { transition: transform .3s; }
+html:not(.isg-finger) [data-isg-up]:hover :is(.isg-oc, .isg-oc-price, .icon-fav, .icon-fav-cell),
+html:not(.isg-finger) .search-result-house-grid[data-isg-up]:hover .container-top::after,
+html:not(.isg-finger) li[data-isg-up]:hover .house-preview::after,
+[data-isg-up][data-isg-tap] :is(.isg-oc, .isg-oc-price, .icon-fav, .icon-fav-cell),
+.search-result-house-grid[data-isg-up][data-isg-tap] .container-top::after,
+li[data-isg-up][data-isg-tap] .house-preview::after { transform: translateY(-60px); }
+.isg-oc-go { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: rgba(12, 15, 36, .55); opacity: 0; pointer-events: none; transition: opacity .2s; }
+[data-isg-up] .isg-oc-go { padding-bottom: 60px; }
+[data-isg-tap] .isg-oc-go { opacity: 1; }
+.isg-oc-go > span { display: flex; align-items: center; height: 44px; padding: 0 20px; box-sizing: border-box; border: 1px solid #000; background: #fff; color: #000; font: 500 14px / 1 font-Roboto-500, Roboto, sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .isg-oc, .isg-oc-price, .isg-oc-go, [data-isg-oc] :is(.icon-fav, .icon-fav-cell), [data-isg-oc] ::after { transition: none !important; } }
 
 /* MAP STANDARD START: built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */
 :root{--isg-bub: #EF9F27;--isg-bub-ink: #0c0f24;--isg-chip-ink: var(--isg-bub-ink);--isg-bub-held: #283362;--isg-bub-held-ink: #fff;--isg-bub-sold: #686672;--isg-bub-sold-ink: #fff;--isg-bub-corner: 0;--isg-bub-size: 12px;--isg-bub-tall: 21px;--isg-bub-dot: 14px;--isg-bub-many: 24px;--isg-card-wide: 288px;--isg-card-photo: 168px;--isg-card-lift: 0 10px 30px rgba(12,15,36,.26);--isg-card-go: #0c0f24;--isg-card-go-ink: #fff;--isg-f-text: Roboto,Arial,sans-serif;--isg-f-bub: Roboto,Arial,sans-serif;--isg-f-head: Manrope,Arial,sans-serif;--isg-f-fact: Manrope,Arial,sans-serif}@media (max-width: 767px){:root{--isg-bub-size: 11px;--isg-bub-tall: 19px}}.isg-bub{box-sizing: border-box;display: inline-block;height: var(--isg-bub-tall);padding: 0 6px;border: 0;border-radius: var(--isg-bub-corner);background: var(--isg-bub);color: var(--isg-bub-ink);font: 500 var(--isg-bub-size)/var(--isg-bub-tall) var(--isg-f-bub);letter-spacing: .2px;text-align: center;text-decoration: none;white-space: nowrap;cursor: pointer;transition: background-color .14s,color .14s}.isg-bub.is-held{background: var(--isg-bub-held);color: var(--isg-bub-held-ink)}.isg-bub.is-sold{background: var(--isg-bub-sold);color: var(--isg-bub-sold-ink)}.isg-bub.is-dot{width: var(--isg-bub-dot);height: var(--isg-bub-dot);padding: 0;border-radius: 50%;font-size: 0}.isg-bub.is-dot.is-sold{width: 10px;height: 10px}.isg-bub.is-many{min-width: var(--isg-bub-many);height: var(--isg-bub-many);padding: 0 5px;border-radius: calc(var(--isg-bub-many) / 2);line-height: var(--isg-bub-many)}.isg-bub:hover,.isg-bub.is-on{background: var(--isg-bub);color: var(--isg-bub-ink)}.isg-bub.is-held:hover,.isg-bub.is-held.is-on{background: var(--isg-bub-held);color: var(--isg-bub-held-ink)}.isg-bub.is-sold:hover,.isg-bub.is-sold.is-on{background: var(--isg-bub-sold);color: var(--isg-bub-sold-ink)}.isg-bub.isg-bub:hover,.isg-bub.isg-bub:focus{text-decoration: none !important}.isg-mc .isg-chip{display: inline-block;padding: 6px 8px 5px;background: var(--isg-bub);color: var(--isg-chip-ink);font: 500 10px/1 var(--isg-f-bub);letter-spacing: 1.4px;text-transform: uppercase}.isg-mc .isg-chip.is-held{background: var(--isg-bub-held);color: var(--isg-bub-held-ink)}.isg-mc .isg-chip.is-sold{background: var(--isg-bub-sold);color: var(--isg-bub-sold-ink)}.isg-mc{display: block;width: var(--isg-card-wide);max-width: calc(100vw - 24px);background: #fff;color: #0c0f24;box-shadow: var(--isg-card-lift);font: 400 13px/1.4 var(--isg-f-text);text-align: left;text-decoration: none;overflow: hidden}.isg-mc__photo{position: relative;display: block;height: var(--isg-card-photo);background: #eee center/cover no-repeat}.isg-mc__photo .isg-chip{position: absolute;left: 12px;top: 12px}.isg-mc__body{display: block;padding: 14px 16px 0}.isg-mc__price{display: block;font: 800 22px/1.15 var(--isg-f-head);letter-spacing: -.2px}.isg-mc__price s,.isg-mc__price small{margin-left: 8px;color: #686672;font: 400 12px/1 var(--isg-f-text);letter-spacing: 0}.isg-mc__street{display: block;margin-top: 7px;overflow: hidden;font-size: 14px;font-weight: 500;text-overflow: ellipsis;white-space: nowrap}.isg-mc__town{display: block;color: #686672;overflow: hidden;text-overflow: ellipsis;white-space: nowrap}.isg-mc__facts{display: flex;flex-wrap: nowrap;align-items: center;gap: 14px;min-height: 20px;margin-top: 9px;color: #686672;font-size: calc(13px * var(--isg-fit,1));white-space: nowrap;animation: isg-facts 1ms}.isg-mc__facts.is-tight{gap: calc(9px * var(--isg-fit,1))}.isg-mc__fact{flex: none}.isg-mc__fact b{margin-right: 4px;color: #0c0f24;font: 700 calc(14px * var(--isg-fit,1))/1.4 var(--isg-f-fact)}@keyframes isg-facts{from{outline-color: transparent}}.isg-mc__go{display: block;height: 42px;margin: 14px 16px 16px;background: var(--isg-card-go);color: var(--isg-card-go-ink);font: 500 14px/42px var(--isg-f-bub);letter-spacing: .02em;text-align: center}@keyframes isg-calm{from{opacity: 0}}.isg-mc{animation: isg-calm .16s ease-out}.isg-fading .isg-mc{animation: none}@media (prefers-reduced-motion: reduce){.isg-mc{animation: none}}html body .marker-house .marker-shape.marker-shape{display: inline-block !important;box-sizing: border-box !important;width: auto !important;min-width: 0 !important;height: var(--isg-bub-tall) !important;padding: 0 6px !important;border: 0 !important;border-radius: var(--isg-bub-corner) !important;background: var(--isg-bub) !important;color: var(--isg-bub-ink) !important;box-shadow: none !important;opacity: 1 !important;font: 500 var(--isg-bub-size)/var(--isg-bub-tall) var(--isg-f-bub) !important;letter-spacing: .2px !important;white-space: nowrap !important}html body .marker-house .marker-shape.marker-shape::before{content: "$" !important;position: static !important;display: inline !important;width: auto !important;height: auto !important;margin: 0 !important;border: 0 !important;background: none !important;transform: none !important}html body .marker-house .marker-shape.marker-shape::after{display: none !important}html body .marker-house .marker-shape-circle.marker-shape-circle,html body .marker-house .marker-shape.marker-shape.is-dot{box-sizing: border-box !important;width: var(--isg-bub-dot) !important;height: var(--isg-bub-dot) !important;padding: 0 !important;border: 0 !important;border-radius: 50% !important;background: var(--isg-bub) !important;box-shadow: none !important;font-size: 0 !important;line-height: 0 !important}html body .marker-house :is(.marker-shape.marker-shape,.marker-shape-circle.marker-shape-circle):is(.is-held,[class*="pending" i],[class*="contingent" i],[class*="contract" i],[class*="bump" i]){background: var(--isg-bub-held) !important;color: var(--isg-bub-held-ink) !important}html body .marker-house .marker-shape.marker-shape:is([class*="status-sold" i],[class*="status-closed" i]){background: var(--isg-bub-sold) !important;color: var(--isg-bub-sold-ink) !important}html[data-isg-many="sold"] body .marker-house .marker-shape.marker-shape::before{content: "Sold $" !important}html[data-isg-many="sold"] body .marker-house :is(.marker-shape.marker-shape,.marker-shape-circle.marker-shape-circle){background: var(--isg-bub-sold) !important;color: var(--isg-bub-sold-ink) !important}html body .marker-aggre.marker-aggre{border: 0 !important;background: var(--isg-bub) !important;color: var(--isg-bub-ink) !important;box-shadow: none !important}html[data-isg-many="sold"] body .marker-aggre.marker-aggre{background: var(--isg-bub-sold) !important;color: var(--isg-bub-sold-ink) !important}html[data-isg-many="held"] body .marker-aggre.marker-aggre{background: var(--isg-bub-held) !important;color: var(--isg-bub-held-ink) !important}html body .marker-aggre .marker-shape.marker-shape{color: inherit !important;font-family: var(--isg-f-bub) !important;font-weight: 500 !important}html body .marker-house:hover :is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle),html body .marker-aggre.marker-aggre.marker-aggre:hover{background: var(--isg-bub) !important;color: var(--isg-bub-ink) !important}html body .marker-house:hover :is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle):is(.is-held,[class*="pending" i],[class*="contingent" i],[class*="contract" i],[class*="bump" i]){background: var(--isg-bub-held) !important;color: var(--isg-bub-held-ink) !important}html body .marker-house:hover :is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle):is([class*="status-sold" i],[class*="status-closed" i]),html[data-isg-many="sold"] body .marker-house:hover :is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle):is(.marker-shape,.marker-shape-circle),html[data-isg-many="sold"] body .marker-aggre.marker-aggre.marker-aggre:hover{background: var(--isg-bub-sold) !important;color: var(--isg-bub-sold-ink) !important}html[data-isg-many="held"] body .marker-aggre.marker-aggre.marker-aggre:hover{background: var(--isg-bub-held) !important;color: var(--isg-bub-held-ink) !important}
