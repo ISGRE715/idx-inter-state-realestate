@@ -1685,7 +1685,7 @@
   if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
   var s=document.createElement('script');
   s.async=true;
-  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@a49e9f8c3b0c516d2f8c28e2be01491512d0bc76/js/isg-lot-card-48965d38.js';
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@4a1940733730ac65c9af3c13c190de187c9aaa96/js/isg-lot-card-43f0054b.js';
   document.head.appendChild(s);
 })();
 
@@ -2407,7 +2407,10 @@
       was.innerHTML='<div class="mg-container"><div class="isg-mapreq__box"><div><h2>Want a map of this property?</h2><p>We’ll send you an aerial map with the property lines drawn on it.</p></div><button type="button">Request a Map</button></div></div>';
       was.querySelector('button').addEventListener('click',ask);
     }
-    if(was.nextElementSibling!==map)map.parentNode.insertBefore(was,map);
+    /* at the foot of a land listing's parcel map when it has one (Alex 2026-12-29) */
+    var slot=document.getElementById('isg-land-cta');
+    if(slot){if(was.parentNode!==slot)slot.appendChild(was);}
+    else if(was.nextElementSibling!==map)map.parentNode.insertBefore(was,map);
   }
   setInterval(look,500);look();
 })();
