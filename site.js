@@ -1697,7 +1697,7 @@
   if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
   var s=document.createElement('script');
   s.async=true;
-  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@6105f53e715719f1a4e9afa137497738ef5314e2/js/isg-listing-more-idx-8aff3edb.min.js';
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@3089ae839f2181bf19b3e5f24413899291cf3cc4/js/isg-listing-more-idx-ff7417dc.min.js';
   document.head.appendChild(s);
 })();
 
@@ -1907,7 +1907,7 @@
 /* ISG: homes near this one in place of Hot Listings (Alex 2026-12-27: from a North Dakota listing "the hot listings are all in Wisconsin
    ... that's not very helpful"). Lofty's Hot Listings has no idea where the page's home is. The section now holds up to three homes for
    sale near it, the same type and price first, looking farther out only when there are too few. It stays away where the page already has
-   three or more similar homes (Lofty's own row, or the row under the Area Map), and when nothing is found. */
+   three or more similar homes in Lofty's own row, and when nothing is found. The small cards under the Area Map are gone (Alex 2026-12-29). */
 (function(){
   if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
   var me=(location.pathname.match(/detail\/(\d+)/)||[])[1],cards=null,asked=0;
@@ -2005,7 +2005,7 @@
       asked=1;
       find(at).then(function(L){if(L.length)cards=draw(L);tick();}).catch(function(){});
     }
-    var enough=own>=3||document.querySelectorAll('.isg-alike .isg-near__home').length>=3,show=!!cards&&!enough;
+    var enough=own>=3,show=!!cards&&!enough;
     if(cards&&cards.parentNode!==hot)hot.appendChild(cards);
     if((hot.getAttribute('data-isg-closer')==='on')!==show)hot.setAttribute('data-isg-closer',show?'on':'');
     /* one or two of Lofty's own matches: this row holds three, so only one row shows */
