@@ -2161,6 +2161,7 @@
     if(label)mk('span','isg-oc-date',photo,label);
     var p=mk('span','isg-oc-price',photo,m[0]);
     if(paid>0&&was>0&&was!==paid){mk('s','',p,money(was));mk('small','',p,(paid>was?'+':'')+((paid-was)/was*100).toFixed(1)+'%');}
+    else if(sold&&paid>0&&was===paid)mk('small','',p,'Sold at asking price');
     var box=mk('div','isg-oc'),band=mk('div','isg-oc__band',box),row;
     mk('h3','isg-oc__street',band,x.streetAddress);
     row=mk('div','isg-oc__row',band);

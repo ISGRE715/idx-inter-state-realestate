@@ -4773,8 +4773,8 @@ body.evaluation::before{content:"Opening our home evaluation page";position:fixe
 }
 
 /* status at the top right, 10px in; the heart at the bottom right */
-.md-search .search-result-house-grid .house-status-container { inset: 10px 10px auto auto !important; width: auto !important; display: flex !important; justify-content: flex-end; }
-.md-search .search-result-house-grid .house-status { margin: 0 !important; }
+.md-search .search-result-house-grid .house-status-container { inset: 10px 10px auto auto !important; display: block !important; width: max-content !important; max-width: none !important; }
+.md-search .search-result-house-grid .house-status { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; overflow: visible !important; white-space: nowrap !important; }
 :is(.listing-detail, .listing-detail-sold) .md-house-listing li.house-card .house-preview .house-status { inset: 10px 10px auto auto !important; margin: 0 !important; z-index: 2; }
 .md-search .search-result-house-grid .icon-fav-cell { inset: auto 14px 14px auto !important; z-index: 2 !important; }
 
@@ -4805,8 +4805,12 @@ body.evaluation::before{content:"Opening our home evaluation page";position:fixe
 :is(.md-search .search-result-house-grid .house-detail, .md-house-listing li.house-card .house-info) > .house-basic { order: 5 !important; margin: auto 0 22px !important; justify-content: center; }
 .md-search .search-result-house-grid .house-detail > .house-initial-price, .md-search .search-result-house-grid .house-detail > .house-initial-price ~ .tendency { display: none !important; }
 
+html body :is(.md-search .search-result-house-grid .house-detail, .md-house-listing li.house-card .house-info) > .house-address,
+html body .md-search .search-result-house-grid .house-detail > .house-address a { margin: 0 !important; font: 700 16px / 22px font-Manrope-700, Manrope, sans-serif !important; color: #0c0f24 !important; }
+
 /* filled in: Lofty's own lines step aside for ours */
-[data-isg-oc] :is(.house-detail, .house-info):has(> .isg-oc) { padding: 0 !important; background: none !important; }
+html body .md-search .search-result-house-grid[data-isg-oc] .house-detail.house-detail,
+html body .md-house-listing.md-house-listing li.house-card[data-isg-oc] .house-info.house-info { padding: 0 !important; background: none !important; }
 [data-isg-oc] :is(.house-detail, .house-info) > :not(.isg-oc) { display: none !important; }
 .isg-oc { display: flex; flex: 1; flex-direction: column; text-align: left; }
 .isg-oc__band { box-sizing: border-box; min-height: 112px; padding: 16px 16px 12px; background: #eeeeee; color: #0c0f24; }
