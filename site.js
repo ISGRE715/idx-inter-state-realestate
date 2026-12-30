@@ -2377,8 +2377,8 @@
 })();
 /* MAP STANDARD END */
 
-/* ISG: "Request a Map" on every listing that is for sale, never on a sold page (Alex 2026-12-27). A white panel between the facts and
-   What's nearby. The button writes the request into the page's own "Get more information" form and goes to it, so it reaches
+/* ISG: "Request a Map" on every listing that is for sale, never on a sold page (Alex 2026-12-27). It sits above Key Details, with the
+   listing's map when it has one. The button writes the request into the page's own "Get more information" form and goes to it, so it reaches
    Follow Up Boss the way every question about a listing does, with the property on it. Names no agent. Styles: site.css "MAP REQUEST". */
 (function(){
   if(!/^\/listing-detail\/\d+/.test(location.pathname))return;
@@ -2400,17 +2400,26 @@
     if(empty)empty.focus({preventScroll:true});
   }
   function look(){
-    var map=document.querySelector('.md-map'),was=document.getElementById(ID);
-    if(!map||!document.body.classList.contains('listing-detail')||document.body.classList.contains('listing-detail-sold')||!document.querySelector('.md-form textarea')){if(was)was.remove();return;}
+    var t=[].filter.call(document.querySelectorAll('.detail-info-group .detail-title'),function(e){return /^key details$/i.test(e.textContent.trim());})[0],key=t&&t.closest('.key-info'),was=document.getElementById(ID);
+    if(!key||!document.body.classList.contains('listing-detail')||document.body.classList.contains('listing-detail-sold')||!document.querySelector('.md-form textarea')){if(was)was.remove();return;}
     if(!was){
       was=document.createElement('section');was.id=ID;
+      if(!document.getElementById(ID+'-css')){
+        var css=document.createElement('style');css.id=ID+'-css';
+        css.textContent='#isg-mapreq{grid-column:1/-1}#isg-mapreq.isg-mapreq .mg-container{width:auto;max-width:none;margin:0;padding:0}#isg-mapreq.isg-mapreq .isg-mapreq__box{margin:0 0 32px}'+
+          '.isg-dm>#isg-mapreq.isg-mapreq,.isg-lt>#isg-mapreq.isg-mapreq{margin:16px 0 0}.isg-dm #isg-mapreq.isg-mapreq .isg-mapreq__box,.isg-lt #isg-mapreq.isg-mapreq .isg-mapreq__box{margin:0;background:#eee;box-shadow:none}'+
+          '.isg-dm.is-lot>#isg-mapreq.isg-mapreq{display:block!important}';
+        document.head.appendChild(css);
+      }
+      was.className='isg-mapreq';
       was.innerHTML='<div class="mg-container"><div class="isg-mapreq__box"><div><h2>Want a map of this property?</h2><p>We’ll send you an aerial map with the property lines drawn on it.</p></div><button type="button">Request a Map</button></div></div>';
       was.querySelector('button').addEventListener('click',ask);
     }
-    /* at the foot of a land listing's parcel map when it has one (Alex 2026-12-29) */
-    var slot=document.getElementById('isg-land-cta');
-    if(slot){if(was.parentNode!==slot)slot.appendChild(was);}
-    else if(was.nextElementSibling!==map)map.parentNode.insertBefore(was,map);
+    /* where the listing's map shows, above Key Details: at the foot of the map (land, lake, river, lot or parcel) when there is one, by itself when
+       there is none (Alex 2026-12-30: "there is no reason for it to be at the bottom of the listing info on any pages") */
+    var card=document.getElementById('isg-land-cta')||[].filter.call(document.querySelectorAll('.isg-lt'),function(e){return !e.closest('.isg-dm');})[0]||document.querySelector('.isg-dm:not(.is-shut)');
+    if(card){if(was.parentNode!==card||was.nextElementSibling)card.appendChild(was);}
+    else if(was.nextElementSibling!==key)key.parentNode.insertBefore(was,key);
   }
   setInterval(look,500);look();
 })();
