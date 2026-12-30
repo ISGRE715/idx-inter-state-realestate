@@ -4765,17 +4765,18 @@ body.evaluation::before{content:"Opening our home evaluation page";position:fixe
 :is(.md-search .search-result-house-grid .container-top, .md-house-listing li.house-card .house-preview)::after {
   content: "";
   position: absolute;
-  inset: auto 0 0 0;
-  z-index: 1;
-  height: 45%;
-  background: linear-gradient(to top, rgba(12, 15, 36, .82), rgba(12, 15, 36, 0));
+  inset: auto 0 0 0 !important;
+  z-index: 1 !important;
+  width: auto !important;
+  height: 45% !important;
+  background: linear-gradient(to top, rgba(12, 15, 36, .82), rgba(12, 15, 36, 0)) !important;
   pointer-events: none;
 }
 
 /* status at the top right, 10px in; the heart at the bottom right */
 .md-search .search-result-house-grid .house-status-container { inset: 10px 10px auto auto !important; display: block !important; width: max-content !important; max-width: none !important; }
 .md-search .search-result-house-grid .house-status { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; overflow: visible !important; white-space: nowrap !important; }
-:is(.listing-detail, .listing-detail-sold) .md-house-listing li.house-card .house-preview .house-status { inset: 10px 10px auto auto !important; margin: 0 !important; z-index: 2; }
+:is(.listing-detail, .listing-detail-sold) .md-house-listing li.house-card .house-preview .house-status { inset: 10px 10px auto auto !important; margin: 0 !important; z-index: 2 !important; }
 .md-search .search-result-house-grid .icon-fav-cell { inset: auto 14px 14px auto !important; z-index: 2 !important; }
 
 /* the lower half: gray band over white facts */
