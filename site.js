@@ -1971,7 +1971,8 @@
     mk('h2','',mk('div','mg-content',t),'Similar listings nearby');
     var ul=mk('ul','house-list mg-container',mk('div','list-container',box));
     L.forEach(function(p){
-      var x=p.x,a=mk('a','',mk('li','house-card',ul)),ph=mk('div','house-preview',a),info=mk('div','house-info',a),pic=String(x.previewPicture||'');
+      var x=p.x,li=mk('li','house-card',ul),a=mk('a','',li),ph=mk('div','house-preview',a),info=mk('div','house-info',a),pic=String(x.previewPicture||'');
+      li.__isgL=x; /* the card script reads the home from here */
       a.href=x.detailUrl;a.target='_blank';a.rel='noopener noreferrer';
       if(/^https:/.test(pic)){
         var im=mk('img','',ph);im.alt=x.address||'';im.loading='lazy';
@@ -2033,7 +2034,7 @@
    northernwi.realestate listing script, which has the same ISG_addrCase. Only the text changes, never the markup or a link. */
 (function(){
   var KEEP=' CTH STH USH US FR FS WI TBD PO ATV NE NW SE SW II III IV VI VII VIII IX XI XII ';
-  var WHERE='.address .street,.address-container .street,.address .city,.address-container .city,.address a,.house-address,.house-address a,p.addr,.mg-container .subtitle,.isg-mc__street';
+  var WHERE='.address .street,.address-container .street,.address .city,.address-container .city,.address a,.house-address,.house-address a,p.addr,.mg-container .subtitle,.isg-mc__street,.isg-oc__street,.isg-oc__town';
   function part(w,before,after){
     var L=w.toLowerCase(),b=/\d/.test(before),a=/\d/.test(after);
     if(b&&/^(st|nd|rd|th)$/.test(L))return L;
@@ -2109,6 +2110,94 @@
   new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-swiper-slide-index']});
   document.addEventListener('isg-photo-words',soon);
   soon();
+})();
+
+/* ISG: ONE LISTING CARD, the northernwi.realestate one, on every page here that shows homes (Alex 2026-12-29: "Also not our cards").
+   Lofty's card stays in the page, its links, photo arrows and heart included; site.css ("ONE LISTING CARD") shapes it, and this fills in what
+   that card shows and Lofty's does not: date label, old price and percent, street and town on two lines, MLS number, labeled facts. The words come
+   from the listing data Lofty already holds for the page; date, price and facts follow ISG.cardChips and cardWas on the other site, so change both.
+   No data for a card, or no price on it: Lofty's own text stays. The map's own card is the map standard's. */
+(function(){
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],by={};
+  function mk(tag,cls,parent,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+  function money(n){return '$'+Math.round(n).toLocaleString('en-US');}
+  function idOf(href){var m=String(href||'').match(/\/(?:listing-detail|sold-listing\/detail|sold-detail)\/(\d+)/)||String(href||'').match(/\/(\d{6,})(?:[\/?#]|$)/);return m?m[1]:'';}
+  function read(){
+    var S=window.$pinia&&window.$pinia.state.value;
+    if(!S)return;
+    Object.keys(S).forEach(function(k){
+      if(!/^md-(search|house-listing)/.test(k))return;
+      var L=S[k]&&S[k].result&&S[k].result.listings;
+      if(Array.isArray(L))L.forEach(function(x){if(x&&x.id)by[x.id]=x;});
+    });
+  }
+  function when(v){
+    if(v==null||v==='')return null;
+    var s=String(v),m;
+    if(/^\d+$/.test(s)){var n=Number(s);if(!(n>0))return null;var d=new Date(n>1e11?n:n*1000);return [d.getTime(),d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()];}
+    m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(!m)return null;
+    var t=Date.parse(s.replace(' ','T'));
+    return [isNaN(t)?Date.UTC(+m[1],m[2]-1,+m[3]):t,+m[1],m[2]-1,+m[3]];
+  }
+  function dated(x){
+    var st=String(x.listingStatus||'Active').trim(),open=/^active$|coming/i.test(st);
+    if(/sold|coming|closed/i.test(st))return '';
+    var was=Number(x.oldPrice||x.oldPriceValue)||0,now=Number(x.price)||0,moved=open&&was>0&&now>0&&was!==now,old=String(x.oldStatusValue||'').trim(),list=when(x.mlsListDateL);
+    var d=[[moved?when(x.priceUpdateTime):null,now<was?'Reduced':'Increased'],
+      [when(x.statusUpdateTime),open?(old&&!/^active$|coming/i.test(old)?'Back':'Listed'):'Since'],
+      [list,list&&Date.now()-list[0]<30*864e5?'New':'Listed']].filter(function(p){return p[0];}).sort(function(a,b){return b[0][0]-a[0][0];})[0];
+    return d?d[1]+' '+MON[d[0][2]]+' '+d[0][3]+(d[0][1]!==new Date().getFullYear()?', '+d[0][1]:''):'';
+  }
+  function dress(card,photo,info,link){
+    var id=idOf(link&&link.getAttribute('href')),x=card.__isgL||by[id],own=info.querySelector('.house-sold-price, .house-price'),m=own&&own.textContent.match(/\$[\d,.]+[KM]?/),bynd=info.querySelector('.house-provided');
+    var key=x&&m&&x.streetAddress?[id,m[0],x.listingStatus,x.price,bynd&&bynd.textContent].join('|'):'';
+    if((card.getAttribute('data-isg-oc')||'')===key&&(!key||info.querySelector(':scope > .isg-oc')))return;
+    card.querySelectorAll('.isg-oc,.isg-oc-date,.isg-oc-price').forEach(function(e){e.remove();});
+    if(!key){card.removeAttribute('data-isg-oc');return;}
+    var sold=/sold|closed/i.test(x.listingStatus||'')||!!info.querySelector('.house-sold-price'),paid=Number(m[0].replace(/[$,]/g,'')),ask=Number(x.price)||0;
+    var was=sold?ask:/^(active|coming)/i.test(x.listingStatus||'Active')&&!/contract/i.test(x.listingStatus||'')?Number(x.oldPrice||x.oldPriceValue)||0:0;
+    var label=sold?'':dated(x);
+    if(label)mk('span','isg-oc-date',photo,label);
+    var p=mk('span','isg-oc-price',photo,m[0]);
+    if(paid>0&&was>0&&was!==paid){mk('s','',p,money(was));mk('small','',p,(paid>was?'+':'')+((paid-was)/was*100).toFixed(1)+'%');}
+    var box=mk('div','isg-oc'),band=mk('div','isg-oc__band',box),row;
+    mk('h3','isg-oc__street',band,x.streetAddress);
+    row=mk('div','isg-oc__row',band);
+    mk('span','isg-oc__town',row,[x.city,[x.state,x.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', '));
+    var n=String(x.mlsListingId||'').replace(/^[A-Za-z]+/,'');
+    if(n)mk('span','isg-oc__mls',row,'MLS# '+n);
+    if(bynd&&bynd.textContent.trim())mk('div','isg-oc__by',band,bynd.textContent.trim());
+    var facts=mk('div','isg-oc__facts',box),ac=(Number(x.lotSize)>0?Number(x.lotSize)/43560:Number(x.totalAvailableAcres))||0,land=/vacant|land/i.test(x.propertyType||'')||/land/i.test(x.primaryType||'');
+    function fact(v,w){mk('b','',mk('span','',facts),v).parentNode.appendChild(document.createTextNode(w));}
+    if(!land){
+      if(Number(x.bedrooms)>0)fact(x.bedrooms,Number(x.bedrooms)===1?'bed':'beds');
+      if(Number(x.bathrooms)>0)fact(x.bathrooms,Number(x.bathrooms)===1?'bath':'baths');
+      if(Number(x.sqft)>1)fact(Number(x.sqft).toLocaleString('en-US'),'sqft');
+    }
+    if(ac>=.005)fact(ac.toFixed(2),'acres');
+    if(land&&ac>=10&&paid>0)fact(money(paid/ac),'per acre');
+    info.appendChild(box);
+    card.setAttribute('data-isg-oc',key);
+  }
+  function run(){
+    var a=document.querySelectorAll('.md-search .search-result-house-grid'),b=document.querySelectorAll('.md-house-listing li.house-card');
+    if(!a.length&&!b.length)return;
+    read();
+    a.forEach(function(c){
+      if(c.closest('.marker-pop'))return;
+      var t=c.querySelector('.container-top'),i=c.querySelector('.house-detail');
+      if(t&&i)dress(c,t,i,t.querySelector('a.house-preview'));
+    });
+    b.forEach(function(c){
+      var t=c.querySelector('.house-preview'),i=c.querySelector('.house-info');
+      if(t&&i)dress(c,t,i,c.querySelector('a'));
+    });
+  }
+  function safe(){try{run();}catch(e){}}
+  /* Lofty reuses a card for another home, so ours is redone in the same moment, before it is painted */
+  function watch(){safe();new MutationObserver(safe).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href']});}
+  if(document.body)watch();else document.addEventListener('DOMContentLoaded',watch);
 })();
 
 /* MAP STANDARD START: built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */
