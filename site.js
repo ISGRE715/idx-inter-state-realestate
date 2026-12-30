@@ -2162,7 +2162,7 @@
     var p=mk('span','isg-oc-price',photo,m[0]);
     if(paid>0&&was>0&&was!==paid){mk('s','',p,money(was));mk('small','',p,(paid>was?'+':'')+((paid-was)/was*100).toFixed(1)+'%');}
     else if(sold&&paid>0&&was===paid)mk('small','',p,'Sold at asking price');
-    var box=mk('div','isg-oc'),band=mk('div','isg-oc__band',box),row;
+    var to=info.closest('a')?null:info.querySelector('.house-address a')||link,box=mk(to?'a':'div','isg-oc'),band=mk('div','isg-oc__band',box),row;
     mk('h3','isg-oc__street',band,x.streetAddress);
     row=mk('div','isg-oc__row',band);
     mk('span','isg-oc__town',row,[x.city,[x.state,x.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', '));
@@ -2178,6 +2178,11 @@
     }
     if(ac>=.005)fact(ac.toFixed(2),'acres');
     if(land&&ac>=10&&paid>0)fact(money(paid/ac),'per acre');
+    if(to){ /* the lower half opens the home, the way Lofty's own address link does */
+      box.href=to.getAttribute('href');
+      if(to.target)box.target=to.target;
+      box.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();e.stopPropagation();to.click();});
+    }
     info.appendChild(box);
     card.setAttribute('data-isg-oc',key);
   }
