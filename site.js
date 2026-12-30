@@ -1685,7 +1685,7 @@
   if(!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname))return;
   var s=document.createElement('script');
   s.async=true;
-  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@6dead904f6a3c1a7db7f6bf932ad9cc9cbce95c8/js/isg-lot-card-badb064f.js';
+  s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@f1f9cc9cb42f5a53e8b9b6b073031a63f3ab8a6b/js/isg-lot-card-b45d969e.js';
   document.head.appendChild(s);
 })();
 
